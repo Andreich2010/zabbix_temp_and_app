@@ -1,0 +1,348 @@
+{
+  "info": {
+    "_postman_id": "1f5d07fd-5606-4b22-bb0b-36af74c5de42",
+    "name": "VMWARE Batch API check",
+    "description": "Checks the same vCenter REST/API calls used by vmware_batch_poller: session open, VM inventory, VM details, guest local filesystems, and session close.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Login - REST session",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 2xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(200, 299);",
+              "});",
+              "",
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  let data = {};",
+              "  try { data = pm.response.json(); } catch (e) { data = {}; }",
+              "  const token = (typeof data === 'string') ? data : data.value;",
+              "  pm.test('Session token exists', function () {",
+              "    pm.expect(token).to.be.a('string').and.not.empty;",
+              "  });",
+              "  pm.environment.set('vmware_session_id', token);",
+              "  console.log('vmware_session_id set, length:', token.length);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{vcenter_user}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{vcenter_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{vcenter_base}}/rest/com/vmware/cis/session"
+      },
+      "response": []
+    },
+    {
+      "name": "02 List VMs - REST inventory",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 2xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(200, 299);",
+              "});",
+              "",
+              "let data = {};",
+              "try { data = pm.response.json(); } catch (e) { data = {}; }",
+              "const rows = Array.isArray(data) ? data : (Array.isArray(data.value) ? data.value : []);",
+              "pm.test('VM list is array', function () {",
+              "  pm.expect(rows).to.be.an('array');",
+              "});",
+              "console.log('VM count:', rows.length);",
+              "console.log('First VMs:', rows.slice(0, 10).map(function (row) {",
+              "  return { vm: row.vm, name: row.name, power_state: row.power_state };",
+              "}));",
+              "",
+              "const filter = pm.environment.get('vm_name_filter');",
+              "if (filter) {",
+              "  const needle = filter.toLowerCase();",
+              "  const found = rows.find(function (row) {",
+              "    return String(row.name || '').toLowerCase() === needle || String(row.name || '').toLowerCase().indexOf(needle) >= 0;",
+              "  });",
+              "  if (found && found.vm) {",
+              "    pm.environment.set('vm_id', found.vm);",
+              "    console.log('vm_id set from vm_name_filter:', found.vm, found.name);",
+              "  } else {",
+              "    console.log('No VM found for vm_name_filter:', filter);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "vmware-api-session-id",
+            "value": "{{vmware_session_id}}"
+          }
+        ],
+        "url": "{{vcenter_base}}/rest/vcenter/vm"
+      },
+      "response": []
+    },
+    {
+      "name": "03 VM detail - API endpoint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 2xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(200, 299);",
+              "});",
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  let data = {};",
+              "  try { data = pm.response.json(); } catch (e) { data = {}; }",
+              "  const detail = data.value || data;",
+              "  console.log('guest_OS:', detail.guest_OS);",
+              "  console.log('hardware:', detail.hardware);",
+              "  console.log('disks:', detail.disks);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "vmware-api-session-id",
+            "value": "{{vmware_session_id}}"
+          }
+        ],
+        "url": "{{vcenter_base}}/api/vcenter/vm/{{vm_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "04 Guest filesystems - API endpoint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  let data = {};",
+              "  try { data = pm.response.json(); } catch (e) { data = {}; }",
+              "  const rows = Array.isArray(data) ? data : (Array.isArray(data.value) ? data.value : Object.keys(data));",
+              "  pm.test('Filesystem list is array', function () {",
+              "    pm.expect(rows).to.be.an('array');",
+              "  });",
+              "  pm.environment.set('last_fs_count', String(rows.length));",
+              "  console.log('Filesystem count:', rows.length);",
+              "  console.log('Filesystems:', rows);",
+              "} else {",
+              "  console.log('Guest filesystem API error:', pm.response.code, pm.response.text());",
+              "}",
+              "",
+              "pm.test('HTTP status is visible', function () {",
+              "  pm.expect(pm.response.code).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "vmware-api-session-id",
+            "value": "{{vmware_session_id}}"
+          }
+        ],
+        "url": "{{vcenter_base}}/api/vcenter/vm/{{vm_id}}/guest/local-filesystem"
+      },
+      "response": []
+    },
+    {
+      "name": "05 Guest filesystems - REST fallback",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  let data = {};",
+              "  try { data = pm.response.json(); } catch (e) { data = {}; }",
+              "  const rows = Array.isArray(data) ? data : (Array.isArray(data.value) ? data.value : Object.keys(data));",
+              "  pm.test('Filesystem list is array', function () {",
+              "    pm.expect(rows).to.be.an('array');",
+              "  });",
+              "  console.log('REST fallback filesystem count:', rows.length);",
+              "  console.log('REST fallback filesystems:', rows);",
+              "} else {",
+              "  console.log('REST fallback error:', pm.response.code, pm.response.text());",
+              "}",
+              "",
+              "pm.test('HTTP status is visible', function () {",
+              "  pm.expect(pm.response.code).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "vmware-api-session-id",
+            "value": "{{vmware_session_id}}"
+          }
+        ],
+        "url": "{{vcenter_base}}/rest/vcenter/vm/{{vm_id}}/guest/local-filesystem"
+      },
+      "response": []
+    },
+    {
+      "name": "06 Logout - REST session",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 2xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(200, 299);",
+              "});",
+              "if (pm.response.code >= 200 && pm.response.code < 300) {",
+              "  pm.environment.set('closed_session_id', pm.environment.get('vmware_session_id'));",
+              "  console.log('closed_session_id saved for logout verification');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "vmware-api-session-id",
+            "value": "{{vmware_session_id}}"
+          }
+        ],
+        "url": "{{vcenter_base}}/rest/com/vmware/cis/session"
+      },
+      "response": []
+    },
+    {
+      "name": "07 Verify closed session is rejected",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Closed session must not work', function () {",
+              "  pm.expect([401, 403]).to.include(pm.response.code);",
+              "});",
+              "console.log('Closed session verification response:', pm.response.code, pm.response.text());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "vmware-api-session-id",
+            "value": "{{closed_session_id}}"
+          }
+        ],
+        "url": "{{vcenter_base}}/rest/vcenter/vm"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "vcenter_base",
+      "value": "https://vcenter.example.com"
+    },
+    {
+      "key": "vcenter_user",
+      "value": "monitor@example.com"
+    },
+    {
+      "key": "vcenter_password",
+      "value": ""
+    },
+    {
+      "key": "vm_id",
+      "value": "vm-1001"
+    },
+    {
+      "key": "vm_name_filter",
+      "value": "zabbix.example.com"
+    },
+    {
+      "key": "vmware_session_id",
+      "value": ""
+    },
+    {
+      "key": "closed_session_id",
+      "value": ""
+    },
+    {
+      "key": "last_fs_count",
+      "value": ""
+    }
+  ]
+}

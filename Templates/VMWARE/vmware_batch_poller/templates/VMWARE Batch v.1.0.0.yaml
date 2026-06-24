@@ -1,0 +1,529 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: b2e7e2772c8a4d2c9702cf9e98bd4f72
+      name: Templates/Applications
+  host_groups:
+    - uuid: a21127fe6ff34836bf011a0ca5ae8c17
+      name: 'Virtual machines'
+  templates:
+    - uuid: d3fa4f2735ab4ee8a945cbcf56111a4c
+      template: 'VMWARE Batch vCenter'
+      name: 'VMWARE Batch vCenter'
+      description: 'Batch VMware vCenter trapper template. External poller sends VM discovery, session status and aggregate counters with minimal vCenter REST sessions.'
+      vendor:
+        name: Custom
+        version: '1.0.0'
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: 310aab2da8f2477a9740c971e8d1b901
+          name: 'VMWARE Batch: REST session status'
+          type: TRAP
+          key: vmware.batch.session.status
+          delay: '0'
+          history: 30d
+          trends: 90d
+          description: 'vCenter REST session creation status for the batch poller. 1 = created, 0 = failed.'
+          valuemap:
+            name: 'VMWARE Batch session status'
+          tags:
+            - tag: component
+              value: session
+          triggers:
+            - uuid: 9532fc3ad8584e0b8da88476d3a40352
+              expression: 'last(/VMWARE Batch vCenter/vmware.batch.session.status)=0'
+              name: 'VMWARE Batch: vCenter REST session cannot be created'
+              priority: HIGH
+        - uuid: ab5dc7f1d6624295b18f92b46d307a6d
+          name: 'VMWARE Batch: REST session HTTP code'
+          type: TRAP
+          key: vmware.batch.session.http_code
+          delay: '0'
+          history: 30d
+          trends: 90d
+          tags:
+            - tag: component
+              value: session
+        - uuid: 47a26d8ef9c34c569ac9df839d655a07
+          name: 'VMWARE Batch: REST session logout status'
+          type: TRAP
+          key: vmware.batch.session.logout.status
+          delay: '0'
+          history: 30d
+          trends: 90d
+          description: 'vCenter REST session logout status for the batch poller. 1 = closed, 0 = failed, 2 = session was not created.'
+          valuemap:
+            name: 'VMWARE Batch session logout status'
+          tags:
+            - tag: component
+              value: session
+          triggers:
+            - uuid: 8c46e03e413b4911b68837c3654247f1
+              expression: 'last(/VMWARE Batch vCenter/vmware.batch.session.logout.status)=0'
+              name: 'VMWARE Batch: vCenter REST session was not closed'
+              priority: WARNING
+        - uuid: 43eb1a9b3fbe465782391f5eb08c565b
+          name: 'VMWARE Batch: REST session logout HTTP code'
+          type: TRAP
+          key: vmware.batch.session.logout.http_code
+          delay: '0'
+          history: 30d
+          trends: 90d
+          tags:
+            - tag: component
+              value: session
+        - uuid: d341963841074c18bf54a0161dd5a18b
+          name: 'VMWARE Batch: REST session error'
+          type: TRAP
+          key: vmware.batch.session.error
+          delay: '0'
+          history: 30d
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: session
+        - uuid: 6c6034c02cc64b67aa77d6bc9935537a
+          name: 'VMWARE Batch: REST session logout error'
+          type: TRAP
+          key: vmware.batch.session.logout.error
+          delay: '0'
+          history: 30d
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: session
+        - uuid: 969a294502bb4419986c38dc6d747dbc
+          name: 'VMWARE Batch: VM total'
+          type: TRAP
+          key: vmware.batch.vm.total
+          delay: '0'
+          history: 30d
+          trends: 90d
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: 76e960cc4a374d45888b764203265f99
+          name: 'VMWARE Batch: VM powered on'
+          type: TRAP
+          key: vmware.batch.vm.powered_on
+          delay: '0'
+          history: 30d
+          trends: 90d
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: 83969cf679074c0a95108d731bb2a68b
+          name: 'VMWARE Batch: Failed VM poll count'
+          type: TRAP
+          key: vmware.batch.failed.vm.count
+          delay: '0'
+          history: 30d
+          trends: 90d
+          description: 'Number of VM IDs with the latest per-VM poll failure recorded by the batch poller.'
+          tags:
+            - tag: component
+              value: status
+          triggers:
+            - uuid: 19f3728904d14160ac3d9020c5019b80
+              expression: 'last(/VMWARE Batch vCenter/vmware.batch.failed.vm.count)>0'
+              name: 'VMWARE Batch: one or more VMs cannot be polled'
+              priority: WARNING
+        - uuid: b572d332412a40b89f4a5d88e5c2cb80
+          name: 'VMWARE Batch: Last run timestamp'
+          type: TRAP
+          key: vmware.batch.last.run
+          delay: '0'
+          history: 30d
+          trends: 90d
+          units: unixtime
+          tags:
+            - tag: component
+              value: status
+          triggers:
+            - uuid: 5f0f2aa4545b4168949771b38cd173e4
+              expression: 'nodata(/VMWARE Batch vCenter/vmware.batch.last.run,20m)=1'
+              name: 'VMWARE Batch: poller has not sent data for 20 minutes'
+              priority: HIGH
+        - uuid: 1534525626f3473ab7fe030d3aefb626
+          name: 'VMWARE Batch: Cursor'
+          type: TRAP
+          key: vmware.batch.cursor
+          delay: '0'
+          history: 30d
+          trends: 90d
+          tags:
+            - tag: component
+              value: status
+        - uuid: 051fb9aeb30c47be8387367a139fcd65
+          name: 'VMWARE Batch: Current batch size'
+          type: TRAP
+          key: vmware.batch.size
+          delay: '0'
+          history: 30d
+          trends: 90d
+          tags:
+            - tag: component
+              value: status
+      discovery_rules:
+        - uuid: ccd04f0b77e4439e8412c0d509c8763e
+          name: 'VMWARE Batch: VM host discovery'
+          type: TRAP
+          key: vmware.batch.vm.discovery
+          delay: '0'
+          description: 'Powered-on VM discovery sent by vmware_batch_poller.py. VMs missing from discovery for 7 days are disabled and are re-enabled when they return to POWERED_ON.'
+          lifetime_type: DELETE_NEVER
+          enabled_lifetime_type: DISABLE_AFTER
+          enabled_lifetime: 7d
+          host_prototypes:
+            - uuid: 79692082731d46418837835b3f6c4476
+              host: '{#VM.HOST}'
+              name: '{#VM.VISIBLE_NAME}'
+              group_links:
+                - group:
+                    name: 'Virtual machines'
+              templates:
+                - name: 'VMWARE Batch VM'
+              macros:
+                - macro: '{$VMWARE.BATCH.VM.ID}'
+                  value: '{#VM.ID}'
+                - macro: '{$VMWARE.BATCH.VM.NAME}'
+                  value: '{#VM.NAME}'
+              tags:
+                - tag: class
+                  value: vm
+                - tag: target
+                  value: vmware
+                - tag: vm
+                  value: '{#VM.NAME}'
+      tags:
+        - tag: class
+          value: software
+        - tag: target
+          value: vmware
+        - tag: template
+          value: batch
+      valuemaps:
+        - uuid: d933368240de40c689ad2834e31cb8ff
+          name: 'VMWARE Batch session status'
+          mappings:
+            - value: '0'
+              newvalue: Failed
+            - value: '1'
+              newvalue: Created
+        - uuid: aa69e3492013457e9e9be2c3dd6fbd1d
+          name: 'VMWARE Batch session logout status'
+          mappings:
+            - value: '0'
+              newvalue: Failed
+            - value: '1'
+              newvalue: Closed
+            - value: '2'
+              newvalue: 'Not created'
+    - uuid: cd83db44386e49be84db3799de24abba
+      template: 'VMWARE Batch VM'
+      name: 'VMWARE Batch VM'
+      description: 'Per-VM trapper template populated by vmware_batch_poller.py. No vCenter REST sessions are created by this template.'
+      vendor:
+        name: Custom
+        version: '1.0.0'
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: b79ce12e27244d088a45957f85e8fc9d
+          name: 'VMWARE Batch VM: Poll status'
+          type: TRAP
+          key: vmware.batch.vm.poll.status
+          delay: '0'
+          history: 30d
+          trends: 90d
+          description: 'Latest batch poll status for this VM. 1 = success, 0 = failed.'
+          valuemap:
+            name: 'VMWARE Batch VM poll status'
+          tags:
+            - tag: component
+              value: status
+        - uuid: 6c5d22e7430f4c47ae0f88bd817ea8e5
+          name: 'VMWARE Batch VM: Poll error'
+          type: TRAP
+          key: vmware.batch.vm.poll.error
+          delay: '0'
+          history: 30d
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: status
+        - uuid: a848b139e4be40ba9cd94d79a1366e15
+          name: 'VMWARE Batch VM: Last successful poll'
+          type: TRAP
+          key: vmware.batch.vm.poll.last_success
+          delay: '0'
+          history: 30d
+          trends: 90d
+          units: unixtime
+          tags:
+            - tag: component
+              value: status
+        - uuid: 1618695dacf943be9a6a8bcf8db51f43
+          name: 'VMWARE Batch VM: Name'
+          type: TRAP
+          key: vmware.batch.vm.name
+          delay: '0'
+          history: 30d
+          value_type: CHAR
+          trends: '0'
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: ff520b8884844992bcb5487fe273a0e2
+          name: 'VMWARE Batch VM: Power state'
+          type: TRAP
+          key: vmware.batch.vm.power_state
+          delay: '0'
+          history: 30d
+          trends: 90d
+          valuemap:
+            name: 'VMWARE Batch VM power state'
+          tags:
+            - tag: component
+              value: vm
+        - uuid: a87874b6f2254974b64efa2cb259caeb
+          name: 'VMWARE Batch VM: CPU count'
+          type: TRAP
+          key: vmware.batch.vm.cpu_count
+          delay: '0'
+          history: 30d
+          trends: 90d
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: 5af0ba9d76104184933f60586ede383c
+          name: 'VMWARE Batch VM: Memory size'
+          type: TRAP
+          key: vmware.batch.vm.memory.size
+          delay: '0'
+          history: 30d
+          trends: 90d
+          units: B
+          tags:
+            - tag: component
+              value: memory
+        - uuid: 80336f016744439fad9f53a891250931
+          name: 'VMWARE Batch VM: Guest OS'
+          type: TRAP
+          key: vmware.batch.vm.guest_os
+          delay: '0'
+          history: 30d
+          value_type: CHAR
+          trends: '0'
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: e864b860a915448bbf6bfa3d05d89c80
+          name: 'VMWARE Batch VM: Hardware version'
+          type: TRAP
+          key: vmware.batch.vm.hardware.version
+          delay: '0'
+          history: 30d
+          value_type: CHAR
+          trends: '0'
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: f72bcb792fa64b8587a91b590b6abbc2
+          name: 'VMWARE Batch VM: Virtual disk count'
+          type: TRAP
+          key: vmware.batch.vm.disk.count
+          delay: '0'
+          history: 30d
+          trends: 90d
+          tags:
+            - tag: component
+              value: storage
+        - uuid: 881d9ce12cb84f1fbac52590e28a5f68
+          name: 'VMWARE Batch VM: Virtual disk capacity total'
+          type: TRAP
+          key: vmware.batch.vm.disk.capacity.total
+          delay: '0'
+          history: 30d
+          trends: 90d
+          units: B
+          tags:
+            - tag: component
+              value: storage
+        - uuid: 1cea391d6d164f7f834e34b50a3c9e5c
+          name: 'VMWARE Batch VM: Virtual disks JSON'
+          type: TRAP
+          key: vmware.batch.vm.disks.json
+          delay: '0'
+          history: 30d
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: e328628117094ef7a07cfaf1d092bc53
+          name: 'VMWARE Batch VM: VMDK files'
+          type: TRAP
+          key: vmware.batch.vm.vmdk.files
+          delay: '0'
+          history: 30d
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: storage
+      discovery_rules:
+        - uuid: 89fa96e000f342cc871df627a96ffd84
+          name: 'VMWARE Batch VM: Guest filesystem discovery'
+          type: TRAP
+          key: vmware.batch.vm.fs.discovery
+          delay: '0'
+          description: 'Guest filesystem discovery sent by vmware_batch_poller.py for this VM.'
+          lifetime_type: DELETE_AFTER
+          lifetime: 7d
+          item_prototypes:
+            - uuid: cc6a78c0089646f890482803bac48f2f
+              name: 'VMWARE Batch VM FS [{#FS.PATH}]: Capacity'
+              type: TRAP
+              key: 'vmware.batch.vm.fs.capacity[{#FS.ID}]'
+              delay: '0'
+              history: 30d
+              trends: 90d
+              value_type: FLOAT
+              units: B
+              tags:
+                - tag: component
+                  value: storage
+                - tag: filesystem
+                  value: '{#FS.PATH}'
+            - uuid: c240f128653341868c6bc3ae21ecd868
+              name: 'VMWARE Batch VM FS [{#FS.PATH}]: Free space'
+              type: TRAP
+              key: 'vmware.batch.vm.fs.free[{#FS.ID}]'
+              delay: '0'
+              history: 30d
+              trends: 90d
+              value_type: FLOAT
+              units: B
+              tags:
+                - tag: component
+                  value: storage
+                - tag: filesystem
+                  value: '{#FS.PATH}'
+            - uuid: e7ae89eb6a3649f4b5ca571f36a73c7e
+              name: 'VMWARE Batch VM FS [{#FS.PATH}]: Used space'
+              type: TRAP
+              key: 'vmware.batch.vm.fs.used[{#FS.ID}]'
+              delay: '0'
+              history: 30d
+              trends: 90d
+              value_type: FLOAT
+              units: B
+              tags:
+                - tag: component
+                  value: storage
+                - tag: filesystem
+                  value: '{#FS.PATH}'
+            - uuid: b6fd228ea48e4157a16f76be7f1e47e4
+              name: 'VMWARE Batch VM FS [{#FS.PATH}]: Free space percent'
+              type: TRAP
+              key: 'vmware.batch.vm.fs.pfree[{#FS.ID}]'
+              delay: '0'
+              history: 30d
+              trends: 90d
+              value_type: FLOAT
+              units: '%'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: filesystem
+                  value: '{#FS.PATH}'
+              trigger_prototypes:
+                - uuid: 513cadcfb0734ab8bca33daf31c16fea
+                  expression: 'last(/VMWARE Batch VM/vmware.batch.vm.fs.pfree[{#FS.ID}])>=0 and last(/VMWARE Batch VM/vmware.batch.vm.fs.pfree[{#FS.ID}])<{$VMWARE.BATCH.VM.FS.PFREE.WARN} and last(/VMWARE Batch VM/vmware.batch.vm.fs.pfree[{#FS.ID}])>={$VMWARE.BATCH.VM.FS.PFREE.CRIT} and last(/VMWARE Batch VM/vmware.batch.vm.fs.capacity[{#FS.ID}])>{$VMWARE.BATCH.VM.FS.CAPACITY.MIN}'
+                  name: 'VM filesystem [{#FS.PATH}]: free space is low'
+                  priority: WARNING
+                - uuid: c9512d49aa5344288ca7b4a85d3704df
+                  expression: 'last(/VMWARE Batch VM/vmware.batch.vm.fs.pfree[{#FS.ID}])>=0 and last(/VMWARE Batch VM/vmware.batch.vm.fs.pfree[{#FS.ID}])<{$VMWARE.BATCH.VM.FS.PFREE.CRIT} and last(/VMWARE Batch VM/vmware.batch.vm.fs.capacity[{#FS.ID}])>{$VMWARE.BATCH.VM.FS.CAPACITY.MIN}'
+                  name: 'VM filesystem [{#FS.PATH}]: free space is critically low'
+                  priority: HIGH
+            - uuid: f2240afc3aaf4dc8acdd24fb81675e57
+              name: 'VMWARE Batch VM FS [{#FS.PATH}]: Used space percent'
+              type: TRAP
+              key: 'vmware.batch.vm.fs.pused[{#FS.ID}]'
+              delay: '0'
+              history: 30d
+              trends: 90d
+              value_type: FLOAT
+              units: '%'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: filesystem
+                  value: '{#FS.PATH}'
+            - uuid: b862fd5bd7164091a4dfa4d0be513a3c
+              name: 'VMWARE Batch VM FS [{#FS.PATH}]: Filesystem type'
+              type: TRAP
+              key: 'vmware.batch.vm.fs.type[{#FS.ID}]'
+              delay: '0'
+              history: 30d
+              value_type: CHAR
+              trends: '0'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: filesystem
+                  value: '{#FS.PATH}'
+            - uuid: 16954be4b53b4ad6a92936e446248af1
+              name: 'VMWARE Batch VM FS [{#FS.PATH}]: Backing virtual disks'
+              type: TRAP
+              key: 'vmware.batch.vm.fs.virtual_disks[{#FS.ID}]'
+              delay: '0'
+              history: 30d
+              value_type: TEXT
+              trends: '0'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: filesystem
+                  value: '{#FS.PATH}'
+      tags:
+        - tag: class
+          value: vm
+        - tag: target
+          value: vmware
+        - tag: template
+          value: batch
+      macros:
+        - macro: '{$VMWARE.BATCH.VM.FS.CAPACITY.MIN}'
+          value: '1073741824'
+          description: 'Minimum guest filesystem capacity in bytes for free-space triggers. Default is 1 GiB.'
+        - macro: '{$VMWARE.BATCH.VM.FS.PFREE.CRIT}'
+          value: '5'
+          description: 'Critical threshold for guest filesystem free space percent.'
+        - macro: '{$VMWARE.BATCH.VM.FS.PFREE.WARN}'
+          value: '15'
+          description: 'Warning threshold for guest filesystem free space percent.'
+      valuemaps:
+        - uuid: 2459188d359840dbbf272bb865385b7d
+          name: 'VMWARE Batch VM poll status'
+          mappings:
+            - value: '0'
+              newvalue: Failed
+            - value: '1'
+              newvalue: OK
+        - uuid: 90a41b8df287468ebc7b82de9d552f15
+          name: 'VMWARE Batch VM power state'
+          mappings:
+            - value: '0'
+              newvalue: 'Powered off'
+            - value: '1'
+              newvalue: 'Powered on'
+            - value: '2'
+              newvalue: Suspended
+            - value: '3'
+              newvalue: Unknown

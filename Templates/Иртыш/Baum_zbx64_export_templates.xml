@@ -1,0 +1,3457 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zabbix_export>
+    <version>6.4</version>
+    <template_groups>
+        <template_group>
+            <uuid>7cd7f31a4322403486fa74917279720d</uuid>
+            <name>Baum templates</name>
+        </template_group>
+    </template_groups>
+    <templates>
+        <template>
+            <uuid>5d9d5a74f9c243b786d9972fa4c0b3de</uuid>
+            <template>BaumTemplate 7.2.x</template>
+            <name>BaumTemplate 7.2.x</name>
+            <templates>
+                <template>
+                    <name>ICMP Ping</name>
+                </template>
+            </templates>
+            <groups>
+                <group>
+                    <name>Baum templates</name>
+                </group>
+            </groups>
+            <items>
+                <item>
+                    <uuid>730263b07c6247d4867b5e3e2355942c</uuid>
+                    <name>First level cache hit</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.1.1</snmp_oid>
+                    <key>baumStatsCommonCacheL1Hit</key>
+                    <delay>30s</delay>
+                    <description>Процент попадания в кэш первого уровня</description>
+                    <tags>
+                        <tag>
+                            <tag>Application</tag>
+                            <value>Cache statistics</value>
+                        </tag>
+                    </tags>
+                </item>
+                <item>
+                    <uuid>5317aee8c5f841359f07a8fcf68de34d</uuid>
+                    <name>Second level cache hit</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.1.2</snmp_oid>
+                    <key>baumStatsCommonCacheL2Hit</key>
+                    <delay>30s</delay>
+                    <description>Процент попадания в кэш второго уровня</description>
+                    <tags>
+                        <tag>
+                            <tag>Application</tag>
+                            <value>Cache statistics</value>
+                        </tag>
+                    </tags>
+                </item>
+                <item>
+                    <uuid>b06c359875694b559353d4b40fea4d38</uuid>
+                    <name>Reads from cache</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.1.3</snmp_oid>
+                    <key>baumStatsCommonCacheReadBack</key>
+                    <delay>30s</delay>
+                    <description>Cкорость чтения из кэша (Б/сек)</description>
+                    <tags>
+                        <tag>
+                            <tag>Application</tag>
+                            <value>Cache statistics</value>
+                        </tag>
+                    </tags>
+                </item>
+                <item>
+                    <uuid>148a2c5b67064061b236fa5a36c92eb8</uuid>
+                    <name>Count of all disks</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>.1.3.6.1.4.1.91919191.1.3.9.1</snmp_oid>
+                    <key>baumStatsDisksCount</key>
+                    <delay>30s</delay>
+                    <description>Общее количество дисков</description>
+                    <tags>
+                        <tag>
+                            <tag>Application</tag>
+                            <value>Disks statistics</value>
+                        </tag>
+                    </tags>
+                    <triggers>
+                        <trigger>
+                            <uuid>c7d39574bc4642aaa133b8458689b685</uuid>
+                            <expression>(last(/BaumTemplate 7.2.x/baumStatsDisksCount,#1)&lt;&gt;last(/BaumTemplate 7.2.x/baumStatsDisksCount,#2))=1</expression>
+                            <name>One of the disks in the system is not available</name>
+                            <priority>AVERAGE</priority>
+                            <description>Один из дисков в системе недоступен</description>
+                        </trigger>
+                    </triggers>
+                </item>
+                <item>
+                    <uuid>242b1985aa794b3390b1d3d15f05d191</uuid>
+                    <name>Number of FC Ports</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.5.1</snmp_oid>
+                    <key>baumStatsFCCount</key>
+                    <delay>30s</delay>
+                    <description>v Количество портов FC</description>
+                    <tags>
+                        <tag>
+                            <tag>Application</tag>
+                            <value>FC statistics</value>
+                        </tag>
+                    </tags>
+                </item>
+                <item>
+                    <uuid>5052b75835084817b4518109cdb984da</uuid>
+                    <name>number of JBOD</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>.1.3.6.1.4.1.91919191.1.3.8.1</snmp_oid>
+                    <key>baumStatsJbodCount</key>
+                    <delay>30s</delay>
+                    <description>количество полок</description>
+                    <tags>
+                        <tag>
+                            <tag>Application</tag>
+                            <value>JBOD statistics</value>
+                        </tag>
+                    </tags>
+                </item>
+                <item>
+                    <uuid>1f45269479e544e5a7bfeeca31b634d0</uuid>
+                    <name>Number of pools</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.1</snmp_oid>
+                    <key>baumStatsPoolsCount</key>
+                    <delay>30s</delay>
+                    <description>Количество пулов</description>
+                    <tags>
+                        <tag>
+                            <tag>Application</tag>
+                            <value>Pools statistics</value>
+                        </tag>
+                    </tags>
+                </item>
+                <item>
+                    <uuid>1758e564e4244c179858161b17221a73</uuid>
+                    <name>Disk count used</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.3.1</snmp_oid>
+                    <key>baumStatsUsedDiskCount</key>
+                    <delay>30s</delay>
+                    <description>Количество дисков задействованных в пулах</description>
+                    <tags>
+                        <tag>
+                            <tag>Application</tag>
+                            <value>Disks statistics</value>
+                        </tag>
+                    </tags>
+                    <triggers>
+                        <trigger>
+                            <uuid>a520d36fd51145c5b2f75ff306ecef6b</uuid>
+                            <expression>(last(/BaumTemplate 7.2.x/baumStatsUsedDiskCount,#1)&lt;&gt;last(/BaumTemplate 7.2.x/baumStatsUsedDiskCount,#2))=1</expression>
+                            <name>One of the disks in the pool is not available</name>
+                            <priority>AVERAGE</priority>
+                            <description>Недоступен один из дисков в пуле</description>
+                        </trigger>
+                    </triggers>
+                </item>
+                <item>
+                    <uuid>4cc2bbed7a6f400286992e2707bfbbfa</uuid>
+                    <name>Volumes count</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.1</snmp_oid>
+                    <key>baumStatsZvolsCount</key>
+                    <delay>30s</delay>
+                    <description>Количество томов</description>
+                    <tags>
+                        <tag>
+                            <tag>Application</tag>
+                            <value>Volumes statistics</value>
+                        </tag>
+                    </tags>
+                    <triggers>
+                        <trigger>
+                            <uuid>b3a2a65d7041404faf9fafb13185a9eb</uuid>
+                            <expression>(last(/BaumTemplate 7.2.x/baumStatsZvolsCount,#1)&lt;&gt;last(/BaumTemplate 7.2.x/baumStatsZvolsCount,#2))=1</expression>
+                            <name>One of the volumes is not available</name>
+                            <priority>AVERAGE</priority>
+                            <description>Недоступен один из дисков в томе</description>
+                        </trigger>
+                    </triggers>
+                </item>
+            </items>
+            <discovery_rules>
+                <discovery_rule>
+                    <uuid>9421c26ad40844bab52155f3fa6d7990</uuid>
+                    <name>Disk discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE}, .1.3.6.1.4.1.91919191.1.3.9.2.1.1,{#DISKALLID},.1.3.6.1.4.1.91919191.1.3.9.2.1.2]</snmp_oid>
+                    <key>diskDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>V Имя диска</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>39284d166caa405da4ba12ca3f9dcb44</uuid>
+                            <name>Current temperature disk: {#DISKALLID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.9.2.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsDisksCurrentTemp.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>°С</units>
+                            <description>Текущая температура диска</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>87ac52aaa46c4b0abd8a0f44f8921b1f</uuid>
+                            <name>Disk Is Error : {#DISKALLID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.9.2.1.5.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsDisksIsError.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Проблема с диском
+0 - Диск работает исправно
+1 - Диск не виден на нодах
+2 - SMART reported bad ascq
+3 - SMART reported bad asc
+4 - Disk temperature threshold exceeded!</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>dab66baaebde44e2a9571fcab36bf481</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsDisksIsError.[{#SNMPVALUE}])&gt;=1</expression>
+                                    <name>Disks {#DISKALLID} Is Error</name>
+                                    <priority>HIGH</priority>
+                                    <description>0 - Диск работает исправно
+1 - he disk is not visible on the node(s)!
+2 - SMART reported bad ascq
+3 - SMART reported bad asc
+4 - Disk temperature threshold exceeded!</description>
+                                    <manual_close>YES</manual_close>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>a2daa9073b7e4440a9535e58fb34a993</uuid>
+                            <name>Disk name: {#DISKALLID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.9.2.1.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsDisksName.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <trends>0</trends>
+                            <value_type>TEXT</value_type>
+                            <description>Имя диска</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>cd7f7b68eb404579b6321b9eefab8b91</uuid>
+                            <name>Threshold temperature disk: {#DISKALLID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.9.2.1.4.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsDisksThresholdTemp.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>°С</units>
+                            <description>Предельная температура диска</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>efc3c7ef7c564e7ea55fadfdd6fd4a03</uuid>
+                    <name>Disk used discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.6.3.2.1.1,{#DISKID},.1.3.6.1.4.1.91919191.1.3.6.3.2.1.2]</snmp_oid>
+                    <key>diskUsedDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Имя диска</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>369c624fdaa042fa832ef197a40e9b73</uuid>
+                            <name>Disk name: {#DISKID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.3.2.1.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsUsedDiskName.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <trends>0</trends>
+                            <value_type>TEXT</value_type>
+                            <description>Имя диска</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>c50eb4de763a448c91c1a5f59fcb29fd</uuid>
+                            <name>Disk read: {#DISKID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.3.2.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsUsedDiskReadBW.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Прочитано данных с диска</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>69e6f946d1054f749f24be0cf972d676</uuid>
+                            <name>Disk Read IOPS: {#DISKID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.3.2.1.5.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsUsedDiskReadIO.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Производительность чтения</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>eee7057a84184d35883bb386a8ea3fe4</uuid>
+                            <name>Disk read latency: {#DISKID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.3.2.1.7.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsUsedDiskReadWait.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Задержка чтения</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>a01e21b0a3c64e77a0a0e2052241b07b</uuid>
+                            <name>Disk write: {#DISKID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.3.2.1.4.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsUsedDiskWriteBW.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Записано данных на диск</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>32b3869bcf7e402d820a8cad18ae6247</uuid>
+                            <name>Disk Write IOPS: {#DISKID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.3.2.1.6.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsUsedDiskWriteIO.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Производительность записи</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>1e119f029954484dba96c6eed69d8b79</uuid>
+                            <name>Disk write latency: {#DISKID}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.3.2.1.8.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsUsedDiskWriteWait.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Задержка записи</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Disks statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>a4b7f154a1c144e981d1cb14d93edbb4</uuid>
+                    <name>FC port discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.6.5.2.1.1,{#FCWWN},.1.3.6.1.4.1.91919191.1.3.6.5.2.1.2]</snmp_oid>
+                    <key>fcpDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Параметры FC портов</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>ca1e74999ff84b27a886a8fe9f1d9856</uuid>
+                            <name>Count initiator of FC stats: {#FCWWN}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.5.2.1.7.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsFCInitiatorCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <trends>0</trends>
+                            <status>DISABLED</status>
+                            <discover>NO_DISCOVER</discover>
+                            <value_type>TEXT</value_type>
+                            <description>Count initiator of FC stats</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>4832b626d9424c74b9968432e708ed27</uuid>
+                            <name>FC port read troughput: {#FCWWN}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.5.2.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsFCRead.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Скорость чтения FC (Б/сек)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>6663700d46db4eeeacf8e207244f2bcc</uuid>
+                            <name>FC port read IOPS: {#FCWWN}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.5.2.1.5.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsFCReadIOPS.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Производительность чтения FC (iops)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>b54263fda45240c7b8833805aaa9c577</uuid>
+                            <name>FC port WWN: {#FCWWN}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.5.2.1.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsFCTarget.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <trends>0</trends>
+                            <value_type>TEXT</value_type>
+                            <description>Таргет FC</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>8b5f79f185714782b11b22703df7adbf</uuid>
+                            <name>FC port write troughput: {#FCWWN}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.5.2.1.4.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsFCWrite.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Скорость записи FC (Б/сек)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>74417b73a36e4c2c8028f1eab16ebe54</uuid>
+                            <name>FC port write IOPS: {#FCWWN}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.5.2.1.6.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsFCWriteIOPS.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Производительность записи FC (iops)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                    <graph_prototypes>
+                        <graph_prototype>
+                            <uuid>755256f2928c4eff96d6a1caa44ba085</uuid>
+                            <name>FC port read/write IOPS {#FCWWN}</name>
+                            <type>STACKED</type>
+                            <graph_items>
+                                <graph_item>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsFCReadIOPS.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsFCWriteIOPS.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                        <graph_prototype>
+                            <uuid>62b60fab7f024a5faeafad5f34baa344</uuid>
+                            <name>FC port read/write troughput: {#FCWWN}</name>
+                            <type>STACKED</type>
+                            <graph_items>
+                                <graph_item>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsFCRead.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsFCWrite.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                    </graph_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>c8c7acda65dd4485a6ddd32438664e43</uuid>
+                    <name>JBOD discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.8.2.1.1,{#JBODNAME},.1.3.6.1.4.1.91919191.1.3.8.2.1.2}</snmp_oid>
+                    <key>JbodDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Параметры состояния полки</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>6615bcfb82c040bb85b5eb576eba3f88</uuid>
+                            <name>Number of FAN JBOD {#JBODNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.8.2.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsJbodCoolerCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Кол-во вентиляторов полки</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>JBOD statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>a6baf54b37844c17b6d28d7e261bafd0</uuid>
+                            <name>The number of disk slots in JBOD {#JBODNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.8.2.1.6.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsJbodDiskCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Число слотов под диски в полке</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>JBOD statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>9fb30c62101649a8a94ee1284f5a6420</uuid>
+                            <name>JBOD {#JBODNAME} internal external</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.8.2.1.5.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsJbodInternal.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Внутренняя или внешняя полка
+internal - 1
+external - 0</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>JBOD statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>e201a2e12f3a4e75bc016319a491275b</uuid>
+                            <name>Number of PSU JBOD {#JBODNAME}:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.8.2.1.4.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsJbodPSUCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Количество блоков питания полки</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>JBOD statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>15f5e3f82cc249f38bb9cc49f50f0caf</uuid>
+                    <name>JBOD FAN discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.8.3.1.1,{#JBODFANNAME},.1.3.6.1.4.1.91919191.1.3.8.3.1.2,{#JBODNAME},]</snmp_oid>
+                    <key>JbodFANDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика вентиляторов полки</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>91ee996a561940bd87958bb9365c9139</uuid>
+                            <name>FAN {#JBODFANNAME} JBOD {#JBODNAME} RPM</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.8.3.1.4.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsJbodCoolerRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Обороты вентилятора полки</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>JBOD statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>deae891029a5463098021435bb811bfa</uuid>
+                            <name>FAN {#JBODFANNAME} JBOD {#JBODNAME} status</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.8.3.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsJbodCoolerStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус вентилятора полки</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>JBOD statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>10c8072bd8404a7e9d4e4146c2b6aa8e</uuid>
+                    <name>JBOD PSU status</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.8.4.1.1,{#JBODPSUNAME},.1.3.6.1.4.1.91919191.1.3.8.2.1.5.1.1,{#JBODNAME},.1.3.6.1.4.1.91919191.1.3.8.4.1.2]</snmp_oid>
+                    <key>JbodPSUDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Состояние блока питания полки</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>fe1f9b6d504e46d2aac1d483fbbffcb7</uuid>
+                            <name>FAN {#JBODPSUNAME} JBOD {#JBODNAME} status</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.8.4.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsJbodPSUStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус блока питания полки</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>JBOD statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>4b86ed8420d2488faa6e6d941b4bde7d</uuid>
+                    <name>Node 1 CPU discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.3.1.1.1,{#CPUNODE1NAME},.1.3.6.1.4.1.91919191.1.3.7.3.1.2.1]</snmp_oid>
+                    <key>node1CPUDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>87ed02b33cfd42a4b451a802279d6259</uuid>
+                            <name>Node 1  {#CPUNODE1NAME} current temperature:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.3.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CPUCurrentTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Текущая температура ЦПУ на ноде 1</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>f1a07fe4bf6b4912902945dffc02d133</uuid>
+                                    <expression>forecast(/BaumTemplate 7.2.x/baumStatsNode1CPUCurrentTemperature.[{#SNMPVALUE}],1d,6h)&gt;90</expression>
+                                    <name>After 6 hours, the temperature on the processor {#CPUNODE1NAME}  in the node1 can reach 90 degrees</name>
+                                    <status>DISABLED</status>
+                                    <priority>HIGH</priority>
+                                    <description>Через 6 часов температура процессора {#CPUNODE1NAME} в 1й ноде может достигнуть 90 градусов</description>
+                                </trigger_prototype>
+                                <trigger_prototype>
+                                    <uuid>6c1267e4783e4d91b30ab964774eecf8</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode1CPUCurrentTemperature.[{#SNMPVALUE}])&gt;90=1</expression>
+                                    <name>{#CPUNODE1NAME} temperature exceeded maximum allowable level</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>45dad64ba1424e0baa58665e24a6ae6a</uuid>
+                            <name>Node 1  {#CPUNODE1NAME} ID:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.1.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CPUIndex.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Индекс ЦПУ ноды 1</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>b8c72b2bf2ab4ea085b89b236597b7e2</uuid>
+                            <name>The minimum critical value of the  {#CPUNODE1NAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.7.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CPULowerCritical.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная критичная температура ЦПУ ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>687e33d8846347ae9778c73d764ba744</uuid>
+                            <name>Minimum non-critical value of the node 1 {#CPUNODE1NAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.6.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CPULowerNonCritical.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная не критичная температура процессора ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>d1bf9f13f0874a1caa970c958b6f6324</uuid>
+                            <name>Node 1 {#CPUNODE1NAME} status:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.8.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CPUStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус ЦПУ ноды 1</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>bf34004f309641eba90d1e1b8bd8bdcb</uuid>
+                            <name>Maximum critical temperature of the {#CPUNODE1NAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.4.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CPUUpperCriticalTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная критичная температура процессора ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>9eb271bb84dd47edbfa93f60519cabd7</uuid>
+                            <name>The maximum value of the failure of the  {#CPUNODE1NAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.5.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CPUUpperNonRecoverable.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная температура выхода из строя ЦПУ</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                    <trigger_prototypes>
+                        <trigger_prototype>
+                            <uuid>4c3a457c5b794b7caebe9e7154dac308</uuid>
+                            <expression>last(/BaumTemplate 7.2.x/baumStatsNode1CPUCurrentTemperature.[{#SNMPVALUE}])&lt;=last(/BaumTemplate 7.2.x/baumStatsNode1CPULowerCritical.[{#SNMPVALUE}])=1</expression>
+                            <name>{#CPUNODE1NAME} temperature exceeded minimum allowable level</name>
+                            <priority>HIGH</priority>
+                        </trigger_prototype>
+                    </trigger_prototypes>
+                    <graph_prototypes>
+                        <graph_prototype>
+                            <uuid>8264ddb4ec03467e95c21baaae701607</uuid>
+                            <name>Node 1 {#CPUNODE1NAME} Current temperature:</name>
+                            <graph_items>
+                                <graph_item>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsNode1CPUCurrentTemperature.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                    </graph_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>d801c2f8cf91496aa42a9270986cc294</uuid>
+                    <name>Node 1 Ethernet port discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.9.1.1.1,{#ETHPORTNAME},.1.3.6.1.4.1.91919191.1.3.7.9.1.2.1]</snmp_oid>
+                    <key>node1EthDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика Ethernet портов ноды 1</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>e7e8deff62194125bf4f899d4d07c773</uuid>
+                            <name>Ethernet Data Receiving Rate {#ETHPORTNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.7.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1EthernetDataReceivingRate.[{#SNMPVALUE}]</key>
+                            <trends>180d</trends>
+                            <units>bps</units>
+                            <description>Получено бит на порту 1ой ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>36e0189c197c4212a254d6a94cf99651</uuid>
+                            <name>Ethernet Data Transmitting Rate {#ETHPORTNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.8.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1EthernetDataTransmittingRate.[{#SNMPVALUE}]</key>
+                            <trends>180d</trends>
+                            <units>bps</units>
+                            <description>Отправлено бит на порту 1ой ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>d264360593d34b0182bdca18158d65a1</uuid>
+                            <name>Ethernet Link Speed {#ETHPORTNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.6.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1EthernetLinkSpeed.[{#SNMPVALUE}]</key>
+                            <trends>180d</trends>
+                            <units>bps</units>
+                            <description>Скорость eth линка 1 ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>1642a2aa76c743c9b63028326583442c</uuid>
+                            <name>Ethernet Link Status status {#ETHPORTNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.4.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1EthernetLinkStatus.[{#SNMPVALUE}]</key>
+                            <trends>180d</trends>
+                            <description>Статус ethernet линка 1ой ноды
+
+0 - &quot;UNKNOWN&quot;
+1 - &quot;NOTPRESENT&quot;
+2 - &quot;DOWN&quot;
+3 - &quot;LOWERLAYERDOWN&quot;
+4 - &quot;TESTING&quot;
+5 - &quot;DORMANT&quot;
+6 - &quot;UP&quot;</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>698aa7806a34445598b45362339ad381</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode1EthernetLinkStatus.[{#SNMPVALUE}])=2</expression>
+                                    <name>Node 1 Eth port {#ETHPORTNAME} link down</name>
+                                    <priority>HIGH</priority>
+                                    <description>0 - &quot;UNKNOWN&quot;
+1 - &quot;NOTPRESENT&quot;
+2 - &quot;DOWN&quot;
+3 - &quot;LOWERLAYERDOWN&quot;
+4 - &quot;TESTING&quot;
+5 - &quot;DORMANT&quot;
+6 - &quot;UP&quot;</description>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>8c39485dc8c3404cb9873a213bf9e737</uuid>
+                            <name>Ethernet Port Speed {#ETHPORTNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.5.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1EthernetPortSpeed.[{#SNMPVALUE}]</key>
+                            <trends>180d</trends>
+                            <units>Bps</units>
+                            <description>Скорость eth порта первой ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>8a9d607a16f34a4f8ee0ed5caa228497</uuid>
+                            <name>Ethernet Port Status status {#ETHPORTNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.3.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1EthernetPortStatus.[{#SNMPVALUE}]</key>
+                            <trends>180d</trends>
+                            <description>Статус ethernet порта 1ой ноды
+
+0 - &quot;UNKNOWN&quot;
+1 - &quot;NOTPRESENT&quot;
+2 - &quot;DOWN&quot;
+3 - &quot;LOWERLAYERDOWN&quot;
+4 - &quot;TESTING&quot;
+5 - &quot;DORMANT&quot;
+6 - &quot;UP&quot;</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>79a7c201a2ce42bdac392a1f87532062</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode1EthernetPortStatus.[{#SNMPVALUE}])=2</expression>
+                                    <name>Node 1 Eth port {#ETHPORTNAME} down</name>
+                                    <priority>HIGH</priority>
+                                    <description>На Eth порту {#ETHPORTNAME} первой ноды нет линка
+
+0 - &quot;UNKNOWN&quot;
+1 - &quot;NOTPRESENT&quot;
+2 - &quot;DOWN&quot;
+3 - &quot;LOWERLAYERDOWN&quot;
+4 - &quot;TESTING&quot;
+5 - &quot;DORMANT&quot;
+6 - &quot;UP&quot;</description>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                    </item_prototypes>
+                    <graph_prototypes>
+                        <graph_prototype>
+                            <uuid>2c05ea81392a4df3a357d975949e0447</uuid>
+                            <name>Ethernet port {#ETHPORTNAME} node1 In/Out bps</name>
+                            <graph_items>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsNode1EthernetDataReceivingRate.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>2</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsNode1EthernetDataTransmittingRate.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                    </graph_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>519853e3e2424974b05fed400ec0677d</uuid>
+                    <name>Node 1 FAN discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.4.1.1.1,{#FANNAME},.1.3.6.1.4.1.91919191.1.3.7.4.1.2.1]</snmp_oid>
+                    <key>node1FANDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика работы вентиляторов на нодах</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>32b4e89f3b48412a8138f0581004afb0</uuid>
+                            <name>Node 1 Minimum critical {#FANNAME} RPM:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.5.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CoolerLowerCriticalRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная критичная скорость вращения вентилятора</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>97c903f107b64798986650bda34a6d9d</uuid>
+                            <name>Node 1 Minimum RPM {#FANNAME} Failure:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.6.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CoolerLowerNonRecoverableRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная не критичная скорость вращения вентиляторов</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>349ae8b06143418c9a529dcb2a113397</uuid>
+                            <name>{#FANNAME} speed node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.4.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CoolerRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Текущая скорость вращения вентилятора</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>deb832ed4254489ea3fbadc3c57085c9</uuid>
+                            <name>Node 1 {#FANNAME} status:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.3.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CoolerStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус вентилятора ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>e0646404d11549d1811c72a8637691c1</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode1CoolerStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>{#FANNAME} is unavailable on the node 1</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>bcd8477433a046d6b213d4649516b86e</uuid>
+                            <name>Node 1 Maximum critical {#FANNAME} RPM:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.7.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CoolerUpperCriticalRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальный критический порог вращения вентилятора</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>088be0313cd549139ddbbad89f774d3b</uuid>
+                            <name>Node 1 Maximum RPM {#FANNAME} Failure:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.8.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1CoolerUpperNonCriticalRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальный не критический порог вращения вентилятора</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>8e9772ffad4641a4a7b859407a50c43b</uuid>
+                    <name>Node 1 FC port discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.8.1.1.1,{#FCPORTNAME},.1.3.6.1.4.1.91919191.1.3.7.8.1.2.1]</snmp_oid>
+                    <key>node1FCDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статика FC-портов ноды 1</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>4cc5743694df485690c2dbf1a4004155</uuid>
+                            <name>FC link status {#FCPORTNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.8.1.4.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1FCPortLink.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус линка FC порта ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>749a085af99d49a4a261d61d2ea25929</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode1FCPortLink.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>Node 1 FC port {#FCPORTNAME} link down</name>
+                                    <priority>AVERAGE</priority>
+                                    <description>На FC порту {#FCPORTNAME} первой ноды нет линка</description>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>48ea9850b47c483b85f5dafb3f3a4fd3</uuid>
+                            <name>FC port speed {#FCPORTNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.8.1.5.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1FCPortSpeed.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <trends>0</trends>
+                            <value_type>TEXT</value_type>
+                            <description>Скорость FC порта ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>86060c97f1ea4a07ace7589848e5e15d</uuid>
+                            <name>FC port status {#FCPORTNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.8.1.3.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1FCPortStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус FC порта ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>b8e157b85d694136b1cf3b1c6ee290e2</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode1FCPortStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>The FC port {#FCPORTNAME} is unavailable on the node 1</name>
+                                    <priority>HIGH</priority>
+                                    <description>FC порт {#FCPORTNAME}  недоступен на Ноде1</description>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>6c1cf01a5e694315ab3ee92f3a72f9b5</uuid>
+                    <name>Node 1 PSU discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.5.1.1.1,{#PSUNAME},.1.3.6.1.4.1.91919191.1.3.7.5.1.2.1]</snmp_oid>
+                    <key>node1PSUDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика работы блоков питания</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>878e4a2b1532423fa385a2f8eaa48f32</uuid>
+                            <name>Current {#PSUNAME} node 1 temperature:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.5.1.4.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1PSUCurrentTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Текущая температура блока питания ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>79c57cbe842943339aaa9e4213f41aa0</uuid>
+                            <name>Node 1 {#PSUNAME} status:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.5.1.3.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1PSUStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус блока питания ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>c91e011137244e3ba7a342dab9b5fea4</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode1PSUStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>Node {#SNMPVALUE} {#PSUNAME} status</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>ea8291777df344fc808f4d38b255e965</uuid>
+                            <name>Maximum critical temperature {#PSUNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.5.1.5.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1PSUUpperCriticalTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная критичная температура блока питания ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>19d310bad7c9485686e5129596807634</uuid>
+                            <name>Maximum temperature of {#PSUNAME} node 1 failure:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.5.1.6.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1PSUUpperNonRecoverableTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная не критичная температура блока питания ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>d295d2f0888340e6841aaf97776015d1</uuid>
+                    <name>Node 1 SAS backplane discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.6.1.1.1,{#SASBPNAME},.1.3.6.1.4.1.91919191.1.3.7.6.1.2.1]</snmp_oid>
+                    <key>node1SASBPDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика работы SAS бэкплейна</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>d7a6fc0f2863463ea8a9ad11850a28d8</uuid>
+                            <name>Maximun critical temperature of the SAS backplan {#SASBPNAME} of the node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.6.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1SASBackplaneHighCriticalTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная критическая температура SAS backplain ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>cc569dd9f120424a9b9adb60ca33e69f</uuid>
+                            <name>Maximum temperature warning SAS backplan {#SASBPNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.8.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1SASBackplaneHighWarningTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная температура предупреждения SAS бэкплейна ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>329a4b8fa4734e8eb34ea7f4688412c4</uuid>
+                            <name>Minimum critical temperature of the SAS backplan {#SASBPNAME} of the node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.5.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1SASBackplaneLowCriticalTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная критическая температура SAS backplain ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>9e88f9e82986428c9bad95bc2c7a7a7c</uuid>
+                            <name>Minimum temperature warning SAS backplan {#SASBPNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.7.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1SASBackplaneLowWarningTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная температура предупреждения SAS backplain</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>2ca7c68a540c475fbe42ef86280db7e5</uuid>
+                            <name>Status SAS backplane {#SASBPNAME} node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.3.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1SASBackplaneStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус SAS backplain ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>48871c516a104a0f9ef2b1d02821e518</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode1SASBackplaneStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>The problem with the SAS backplane {#SASBPNAME} on the node 1</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>ddd70ed5c04e4f44bfaa41edf0b0c6d6</uuid>
+                            <name>SAS backplan temperature {#SASBPNAME} of the node 1:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.4.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1SASBackplaneTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Текущая температура сенсора {#SASBPNAME} на backplain</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>0dccd91f835d422983e690d1915e7e17</uuid>
+                    <name>Node 1 SAS port discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.7.1.1.1,{#SASPORTNAME},.1.3.6.1.4.1.91919191.1.3.7.7.1.2.1]</snmp_oid>
+                    <key>node1SASDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика работы SAS портов</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>7126288bf9e54c6b99e8df809b6352dd</uuid>
+                            <name>SAS {#SASPORTNAME} node 1 status:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.7.1.3.1.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode1SASPortStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>81a9aa06d53d4fc1903fabf3ddc5697a</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode1SASPortStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>SAS {#SASPORTNAME} port on the node 1 is unavailable</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>04a05b2a90334e57bba4e8d7ce1dd1dd</uuid>
+                    <name>Node 2 CPU discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.3.1.1.2,{#CPUNODE2NAME},.1.3.6.1.4.1.91919191.1.3.7.3.1.2.2]</snmp_oid>
+                    <key>node2CPUDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>e6a41826711a4442ba01b40cfe7a840f</uuid>
+                            <name>Node 2  {#CPUNODE2NAME} current temperature:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.3.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CPUCurrentTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Текущая температура ЦПУ на ноде 2</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>b413f48d7d904c59913088b7a6c0e7bc</uuid>
+                                    <expression>forecast(/BaumTemplate 7.2.x/baumStatsNode2CPUCurrentTemperature.[{#SNMPVALUE}],1d,6h)&gt;90</expression>
+                                    <name>After 6 hours, the temperature on the processor {#CPUNODE2NAME}  in the node1 can reach 90 degrees</name>
+                                    <status>DISABLED</status>
+                                    <priority>HIGH</priority>
+                                    <description>Через 6 часов температура процессора {#CPUNODE2NAME} в 1й ноде может достигнуть 90 градусов</description>
+                                </trigger_prototype>
+                                <trigger_prototype>
+                                    <uuid>dc5161edca0b468c9d45b47516a897ec</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode2CPUCurrentTemperature.[{#SNMPVALUE}])&gt;90=1</expression>
+                                    <name>{#CPUNODE2NAME} temperature exceeded maximum allowable level</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>13e4c9b36aa14cc1bb78b3e4b5264735</uuid>
+                            <name>Node 2  {#CPUNODE2NAME} ID:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.1.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CPUIndex.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Индекс ЦПУ ноды 2</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>f72b2a09f2094726bfd22da06db1f97d</uuid>
+                            <name>The minimum critical value of the  {#CPUNODE2NAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.7.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CPULowerCritical.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная критичная температура ЦПУ ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>099ed5e4a821467dad7f2fe1ec4b0a55</uuid>
+                            <name>Minimum non-critical value of the node 2 {#CPUNODE2NAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.6.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CPULowerNonCritical.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная не критичная температура процессора ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>8873d71d81c5448283e0ff064c987797</uuid>
+                            <name>Node 2 {#CPUNODE2NAME} status:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.8.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CPUStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус ЦПУ ноды 2</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>2112e745b9e9472c9f3e20b1b7240e6c</uuid>
+                            <name>Maximum critical temperature of the {#CPUNODE2NAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.4.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CPUUpperCriticalTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная критичная температура процессора ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>6df094a9d22a4004b7d1ab4f31356846</uuid>
+                            <name>The maximum value of the failure of the  {#CPUNODE2NAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.3.1.5.1.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CPUUpperNonRecoverable.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная температура выхода из строя ЦПУ</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node CPU statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                    <trigger_prototypes>
+                        <trigger_prototype>
+                            <uuid>0c45a71503e14f36975a73fa3fe53eab</uuid>
+                            <expression>last(/BaumTemplate 7.2.x/baumStatsNode2CPUCurrentTemperature.[{#SNMPVALUE}])&lt;=last(/BaumTemplate 7.2.x/baumStatsNode2CPULowerCritical.[{#SNMPVALUE}])=1</expression>
+                            <name>{#CPUNODE2NAME} temperature exceeded minimum allowable level</name>
+                            <priority>HIGH</priority>
+                        </trigger_prototype>
+                    </trigger_prototypes>
+                    <graph_prototypes>
+                        <graph_prototype>
+                            <uuid>b73a1b4f63fa46deb6a1d7f1071544a2</uuid>
+                            <name>Node 2 {#CPUNODE2NAME} Current temperature:</name>
+                            <graph_items>
+                                <graph_item>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsNode2CPUCurrentTemperature.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                    </graph_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>1b71d8395345481ea8ec442ceeebb983</uuid>
+                    <name>Node 2 Ethernet port discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},1.3.6.1.4.1.91919191.1.3.7.9.1.1.2,{#ETHPORTNAME},.1.3.6.1.4.1.91919191.1.3.7.9.1.2.2]</snmp_oid>
+                    <key>node2EthDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика Ethernet портов ноды 2</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>da36815015754623ad6ae5b2af03b7b2</uuid>
+                            <name>Ethernet Data Receiving Rate {#ETHPORTNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.7.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2EthernetDataReceivingRate.[{#SNMPVALUE}]</key>
+                            <units>bps</units>
+                            <description>Получено бит на порту 2ой ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>350ae2cccf74479fadf1dc693a7edb4b</uuid>
+                            <name>Ethernet Data Transmitting Rate {#ETHPORTNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.8.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2EthernetDataTransmittingRate.[{#SNMPVALUE}]</key>
+                            <units>bps</units>
+                            <description>Отправлено бит на порту 2ой ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>afd25d0d8d3a4163931c2d58839496bf</uuid>
+                            <name>Ethernet Link Speed {#ETHPORTNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.6.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2EthernetLinkSpeed.[{#SNMPVALUE}]</key>
+                            <units>bps</units>
+                            <description>Скорость eth линка 2 ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>cccd70ea63834d50a1294165db554286</uuid>
+                            <name>Ethernet Link Status status {#ETHPORTNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.4.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2EthernetLinkStatus.[{#SNMPVALUE}]</key>
+                            <description>Статус ethernet линка 2ой ноды
+
+0 - &quot;UNKNOWN&quot;
+1 - &quot;NOTPRESENT&quot;
+2 - &quot;DOWN&quot;
+3 - &quot;LOWERLAYERDOWN&quot;
+4 - &quot;TESTING&quot;
+5 - &quot;DORMANT&quot;
+6 - &quot;UP&quot;</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>4d62ec1ed33c45ec9c4dd76cf7dabf22</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode2EthernetLinkStatus.[{#SNMPVALUE}])=2</expression>
+                                    <name>Node 2 Eth port {#ETHPORTNAME} link down</name>
+                                    <priority>HIGH</priority>
+                                    <description>0 - &quot;UNKNOWN&quot;
+1 - &quot;NOTPRESENT&quot;
+2 - &quot;DOWN&quot;
+3 - &quot;LOWERLAYERDOWN&quot;
+4 - &quot;TESTING&quot;
+5 - &quot;DORMANT&quot;
+6 - &quot;UP&quot;</description>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>7c2c24e425d345eea61090dee7137c0e</uuid>
+                            <name>Ethernet Port Speed {#ETHPORTNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.5.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2EthernetPortSpeed.[{#SNMPVALUE}]</key>
+                            <units>Bps</units>
+                            <description>Скорость eth порта 2ой ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>50a372457cae4ff6a6d5758c61e5ce37</uuid>
+                            <name>Ethernet Port Status status {#ETHPORTNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.9.1.3.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2EthernetPortStatus.[{#SNMPVALUE}]</key>
+                            <description>Статус ethernet порта 2ой ноды
+
+0 - &quot;UNKNOWN&quot;
+1 - &quot;NOTPRESENT&quot;
+2 - &quot;DOWN&quot;
+3 - &quot;LOWERLAYERDOWN&quot;
+4 - &quot;TESTING&quot;
+5 - &quot;DORMANT&quot;
+6 - &quot;UP&quot;</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Ethernet Statistic</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>03f1461d31284c90a4f3446babf699ce</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode2EthernetPortStatus.[{#SNMPVALUE}])=2</expression>
+                                    <name>Node 2 Eth port {#ETHPORTNAME} down</name>
+                                    <priority>HIGH</priority>
+                                    <description>На Eth порту {#ETHPORTNAME}  второй ноды нет линка
+
+0 - &quot;UNKNOWN&quot;
+1 - &quot;NOTPRESENT&quot;
+2 - &quot;DOWN&quot;
+3 - &quot;LOWERLAYERDOWN&quot;
+4 - &quot;TESTING&quot;
+5 - &quot;DORMANT&quot;
+6 - &quot;UP&quot;</description>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                    </item_prototypes>
+                    <graph_prototypes>
+                        <graph_prototype>
+                            <uuid>e44715b7ea9545e7af2e7c782661902a</uuid>
+                            <name>Ethernet port {#ETHPORTNAME} node2 In/Out bps</name>
+                            <graph_items>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsNode2EthernetDataReceivingRate.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>2</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsNode2EthernetDataTransmittingRate.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                    </graph_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>887b0bc3824b4aafab9b3ed6b91b0005</uuid>
+                    <name>Node 2 FAN discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.4.1.1.2,{#FANNAME},.1.3.6.1.4.1.91919191.1.3.7.4.1.2.2]</snmp_oid>
+                    <key>node2FANDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика работы вентиляторов на нодах</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>c90bdcfd59b8489bbb492cc90eb7e092</uuid>
+                            <name>Node 2 Minimum critical {#FANNAME} RPM:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.5.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CoolerLowerCriticalRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная критичная скорость вращения вентилятора</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>09163a2b5bc8438e9720d13d108b3309</uuid>
+                            <name>Node 2 Minimum RPM {#FANNAME} Failure:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.6.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CoolerLowerNonRecoverableRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная не критичная скорость вращения вентиляторов</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>fcc042c0178e43fc88278fd7d8e5f671</uuid>
+                            <name>{#FANNAME} speed node 2::</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.4.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CoolerRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Текущая скорость вращения вентилятора</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>5044abe0bf45441fb4223df46c41b1c2</uuid>
+                            <name>Node 2 {#FANNAME} status:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.3.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CoolerStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус вентилятора ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>73732f9be5a54f4089bb417b38cf3cdb</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode2CoolerStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>{#FANNAME} is unavailable on the node 2</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>fa8526c600814ec7982f73af04ddc5dd</uuid>
+                            <name>Node 2 Maximum critical {#FANNAME} RPM:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.7.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CoolerUpperCriticalRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальный критический порог вращения вентилятора</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>fa02c99f98314b2798d95ed8f30fe037</uuid>
+                            <name>Node 2 Maximum RPM {#FANNAME} Failure:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.4.1.8.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2CoolerUpperNonCriticalRPM.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальный не критический порог вращения вентилятора</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>22486571db3a430b9da5525a226fd232</uuid>
+                    <name>Node 2 FC port discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.8.1.1.2,{#FCPORTNAME},.1.3.6.1.4.1.91919191.1.3.7.8.1.2.2]</snmp_oid>
+                    <key>node2FCDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статика FC-портов ноды 2</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>f8f7302d70c04e96a7168ba653e8c249</uuid>
+                            <name>FC link status {#FCPORTNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.8.1.4.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2FCPortLink.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус линка FC порта ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>36a69c3382334e4eacb19e010c70396c</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode2FCPortLink.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>Node 2 FC port {#FCPORTNAME} link down</name>
+                                    <priority>AVERAGE</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>453fbd52738a4fdc87e38bd6d7d18240</uuid>
+                            <name>FC port speed {#FCPORTNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.8.1.5.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2FCPortSpeed.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <trends>0</trends>
+                            <value_type>TEXT</value_type>
+                            <description>Скорость FC порта ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>48d09732606849e0acbd6fd58fe5c349</uuid>
+                            <name>FC port status {#FCPORTNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.8.1.3.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2FCPortStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус FC порта ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>FC statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>fd87d000aee14246b13dd04d38916de9</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode2FCPortStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>The FC port {#FCPORTNAME} is unavailable on the node 2</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>32f718f7be0a4d47b90b41ff09a06427</uuid>
+                    <name>Node 2 PSU discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.5.1.1.1,{#PSUNAME},.1.3.6.1.4.1.91919191.1.3.7.5.1.2.2]</snmp_oid>
+                    <key>node2PSUDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика работы блоков питания</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>ad4453a859aa4d899aac862dfcb38940</uuid>
+                            <name>Current {#PSUNAME} node 2 temperature:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.5.1.4.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2PSUCurrentTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Текущая температура блока питания ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>ad424c4ad7664585a6aa2f63c04b7664</uuid>
+                            <name>Node 2 {#PSUNAME} status:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.5.1.3.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2PSUStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус блока питания ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>9a1f89e608b34c4ea49013a3148020af</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode2PSUStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>Node {#SNMPVALUE} {#PSUNAME} status</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>5d1d04648c294fcc8497f0e2520e4c85</uuid>
+                            <name>Maximum critical temperature {#PSUNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.5.1.5.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2PSUUpperCriticalTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная критичная температура блока питания ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>75e7062fa5954a2c86cd0a26dcf55ecb</uuid>
+                            <name>Maximum temperature of {#PSUNAME} node 2 failure:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.5.1.6.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2PSUUpperNonRecoverableTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная не критичная температура блока питания ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>3644ae6cb7c641369b5ccf97e282bfb7</uuid>
+                    <name>Node 2 SAS backplane discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.6.1.1.2,{#SASBPNAME},.1.3.6.1.4.1.91919191.1.3.7.6.1.2.2]</snmp_oid>
+                    <key>node2SASBPDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика работы SAS бэкплейна</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>56f1c342932245caaf1f8004c5769219</uuid>
+                            <name>Maximun critical temperature of the SAS backplan {#SASBPNAME} of the node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.6.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2SASBackplaneHighCriticalTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная критическая температура SAS backplain ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>5d7ca05a25d64540b1eb9f43e08a20c9</uuid>
+                            <name>Maximum temperature warning SAS backplan {#SASBPNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.8.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2SASBackplaneHighWarningTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Максимальная температура предупреждения SAS бэкплейна ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>c4b5bd0001544bd5862fc9f79c0e60ea</uuid>
+                            <name>Minimum critical temperature of the SAS backplan {#SASBPNAME} of the node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.5.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2SASBackplaneLowCriticalTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная критическая температура SAS backplain ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>6d8e442af9a44cc084b77f88e88b768b</uuid>
+                            <name>Minimum temperature warning SAS backplan {#SASBPNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.7.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2SASBackplaneLowWarningTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Минимальная температура предупреждения SAS backplain</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>747a5c14537140b5967428f4ae8f9d93</uuid>
+                            <name>Status SAS backplane {#SASBPNAME} node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.3.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2SASBackplaneStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус SAS backplain ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>8b609842242e4063b69d52cbbf1749ec</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode2SASBackplaneStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>The problem with the SAS backplane {#SASBPNAME} on the node 1</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>d67614df4db844859a19df78c832607f</uuid>
+                            <name>SAS backplan temperature {#SASBPNAME} of the node 2:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.6.1.4.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2SASBackplaneTemperature.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Текущая температура сенсора {#SASBPNAME} на backplain</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>cfd95bf6cb934a5284f7ba99f0044adc</uuid>
+                    <name>Node 2 SAS port discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.7.1.1.2,{#SASPORTNAME},.1.3.6.1.4.1.91919191.1.3.7.7.1.2.2]</snmp_oid>
+                    <key>node2SASDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Статистика работы SAS портов</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>fff8c311508342399d77f4b12ef5eed6</uuid>
+                            <name>SAS {#SASPORTNAME} node 2 status:</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.7.1.3.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNode2SASPortStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>SAS statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>6cac4bb601dd4c4b9a420f2adada9f00</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsNode2SASPortStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>SAS {#SASPORTNAME} port on the node 2 is unavailable</name>
+                                    <priority>HIGH</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>9e4823be87b64c379956dd021b511afd</uuid>
+                    <name>Nodes a_id discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.10.2.1.1,{#AIDNODE1ID},.1.3.6.1.4.1.91919191.1.3.10.2.1.2]</snmp_oid>
+                    <key>nodeAIDDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Информация о aid</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>930eeb7aed6c47018a6b0437a92c6709</uuid>
+                            <name>The number of a_id on the {#AIDNODE1ID} node</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.10.2.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeAIDUsedAID.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Использование a_id</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>A_id statistic</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>2ec62d4fbd234c1a840da2aac30fd4ca</uuid>
+                    <name>Node discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.7.2.1.1,{#NODENAME},.1.3.6.1.4.1.91919191.1.3.7.2.1.2]</snmp_oid>
+                    <key>nodeDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Индекс ноды</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>d53dffce7ec346fca0df5018c4de2bb3</uuid>
+                            <name>Number of node fans: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.6.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeCoolerCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Количество вентиляторов ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>0437f4db285e48dabc0acd81f5761055</uuid>
+                            <name>Number of CPU nodes: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.5.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeCPUCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Количество процессоров ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>feba3ce8ad694e178339a5445c09e28f</uuid>
+                            <name>Node CPU Load: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.4.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeCPULoad.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Загрузка ЦПУ ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>f779efbf18c74997a43360d3bf827bda</uuid>
+                            <name>Node CPU Load Procentage: {#NODENAME}</name>
+                            <type>CALCULATED</type>
+                            <key>baumStatsNodeCPULoadPr.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <params>0.01*last(//baumStatsNodeCPULoad.[{#SNMPVALUE}])</params>
+                            <description>Загрузка ЦПУ ноды в процентах</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>baa73a4c0dce4c98ba56ad1c5a3a4c71</uuid>
+                            <name>Number of Ethernet Ports on node: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.13.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeEthernetPortCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Количество Eth портов ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>ddee1d95220045e79330c59daa97e15e</uuid>
+                            <name>Number of FC Node Ports: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.10.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeFCPortCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Количество FC портов ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>ac46af6c6f6d4ada9e3e950a5753486f</uuid>
+                            <name>Node name: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeName.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <trends>0</trends>
+                            <value_type>TEXT</value_type>
+                            <description>Имя ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>543e51bb3dcf4f57aa8c17ccb5042dfb</uuid>
+                            <name>Number of power supply nodes: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.7.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodePSUCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Количество блоков питания ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>8e58dd6c29c7435caad3661d1230c92a</uuid>
+                            <name>Number of SAS node backplains: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.8.{#NODENAME}</snmp_oid>
+                            <key>baumStatsNodeSASBackplaneCount.[{#NODENAME}]</key>
+                            <delay>30s</delay>
+                            <description>Количество SAS бэкплейнов ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>04717ed6c2934bdca890f0ca9be4b7d0</uuid>
+                            <name>Number of SAS Node Ports: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.9.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeSASPortCount.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Количество SAS портов ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>eaebb0410e6f4fe2a76e605f16bd069e</uuid>
+                            <name>Total RAM: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.11.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeTotalRam.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>B</units>
+                            <description>Всего ОЗУ</description>
+                            <preprocessing>
+                                <step>
+                                    <type>MULTIPLIER</type>
+                                    <parameters>
+                                        <parameter>1048576</parameter>
+                                    </parameters>
+                                </step>
+                            </preprocessing>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node RAM</value>
+                                </tag>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>a70506c27c6244a79951fe4ab94175cb</uuid>
+                            <name>Uptime node: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeUptime.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>s</units>
+                            <description>Время работы ноды</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node Uptime</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>793758a0906a4925a826c723160bf93c</uuid>
+                            <name>Used RAM: {#NODENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.7.2.1.12.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsNodeUsedRam.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>B</units>
+                            <description>Занято ОЗУ</description>
+                            <preprocessing>
+                                <step>
+                                    <type>MULTIPLIER</type>
+                                    <parameters>
+                                        <parameter>1048576</parameter>
+                                    </parameters>
+                                </step>
+                            </preprocessing>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node RAM</value>
+                                </tag>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Node statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                    <graph_prototypes>
+                        <graph_prototype>
+                            <uuid>aa90680ac45c4723b0aec502407edd68</uuid>
+                            <name>Node {#NODENAME} CPU Load</name>
+                            <ymax_type_1>FIXED</ymax_type_1>
+                            <graph_items>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsNodeCPULoadPr.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                        <graph_prototype>
+                            <uuid>af35e13811104e02a13bca83a81eb2a0</uuid>
+                            <name>Used RAM {#NODENAME}</name>
+                            <graph_items>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsNodeUsedRam.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                    </graph_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>00849ecc47d04800bf1e6d653275892a</uuid>
+                    <name>Pool discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE},.1.3.6.1.4.1.91919191.1.3.6.2.2.1.1,{#POOLNAME},.1.3.6.1.4.1.91919191.1.3.6.2.2.1.2]</snmp_oid>
+                    <key>poolDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Параметры пулов</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>1682b8ac6df0483786d4b46c022c0876</uuid>
+                            <name>Pool used space: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.5.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsAllocated.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>Gb</units>
+                            <description>Занято на пуле</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>03c4e6ac9d2e4ba697b6de74e28e0d88</uuid>
+                            <name>Pool fragmentation: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.6.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsFragmentation.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Процент фрагментации пула</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>9900a16573a34c018abe5cc82f7d76c5</uuid>
+                            <name>Pool free space: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.4.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsFree.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>bps</units>
+                            <description>Свободно на пуле</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>6a68b5824a874b8882ebc491c49530d8</uuid>
+                            <name>Pool name: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsName.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <trends>0</trends>
+                            <value_type>TEXT</value_type>
+                            <description>Имя пула</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>ff4c4ca5c30d4d438978d6285e177024</uuid>
+                            <name>Pool read troughput: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.7.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsRead.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>bps</units>
+                            <description>Скорость чтения пула Б/сек</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>493403c9a4814840bfe41ac4cebf5389</uuid>
+                            <name>Pool read IOPS: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.9.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsReadIOPS.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Производительность операций чтения пула (iops)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>05e857e359034e80bc6ce91deb21d1d6</uuid>
+                            <name>Pool total space: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsSize.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>Gb</units>
+                            <description>Размер пула</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>f7be7e9084e64a53a3addeac18986c6b</uuid>
+                            <name>Pool status: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.10.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsStatus.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Статус пула</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>fa99a6984575400692b97c280f7fc48a</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsPoolsStatus.[{#SNMPVALUE}])&lt;&gt;1</expression>
+                                    <name>Pool {#POOLNAME} not available</name>
+                                    <priority>AVERAGE</priority>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>26858c256be34725b62d9b9624fc4883</uuid>
+                            <name>Pool write troughput: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.8.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsWrite.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>bps</units>
+                            <description>Скорость записи пула Б/сек</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>4d1c5f6983fa4c99bc83199eb5187d99</uuid>
+                            <name>Pool write IOPS: {#POOLNAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.2.2.1.10.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsPoolsWriteIOPS.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Производительность операций записи пула (iops)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Pools statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                    <graph_prototypes>
+                        <graph_prototype>
+                            <uuid>40b6469442bf4d0c91443f29309cfe29</uuid>
+                            <name>Free space on the {#POOLNAME}</name>
+                            <type>STACKED</type>
+                            <graph_items>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsPoolsFree.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>2</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsPoolsSize.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>3</sortorder>
+                                    <color>2774A4</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsPoolsAllocated.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                        <graph_prototype>
+                            <uuid>2c72cead99ec4978b84ffbd65c5e2924</uuid>
+                            <name>Pool {#POOLNAME} read/write IOPS</name>
+                            <type>STACKED</type>
+                            <graph_items>
+                                <graph_item>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsPoolsReadIOPS.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsPoolsWriteIOPS.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                        <graph_prototype>
+                            <uuid>b7535d56bdee4d46a3c151d9ef67fc36</uuid>
+                            <name>Pool {#POOLNAME} read/write troughput</name>
+                            <type>STACKED</type>
+                            <graph_items>
+                                <graph_item>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsPoolsRead.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsPoolsWrite.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                    </graph_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <uuid>39b0414e2f404634bdbb14286cd9607f</uuid>
+                    <name>Volume discovery rule</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>discovery[{#SNMPVALUE}, .1.3.6.1.4.1.91919191.1.3.6.4.2.1.1,{#VOLUMENAME},.1.3.6.1.4.1.91919191.1.3.6.4.2.1.2]</snmp_oid>
+                    <key>volDiscoveryRule</key>
+                    <delay>30s</delay>
+                    <description>Параметры тома</description>
+                    <item_prototypes>
+                        <item_prototype>
+                            <uuid>d2ac05bf48e74491b0bfe78f947d023d</uuid>
+                            <name>Free on volume {#VOLUMENAME} as a percentage</name>
+                            <type>CALCULATED</type>
+                            <key>baumStatsZvolsFreePr.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <params>100*(last(//baumStatsZvolsVolsize.[{#SNMPVALUE}])-last(//baumStatsZvolsLogicalused.[{#SNMPVALUE}]))/last(//baumStatsZvolsVolsize.[{#SNMPVALUE}])</params>
+                            <description>Свободно на томе {#VOLUMENAME} в процентах</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                            <trigger_prototypes>
+                                <trigger_prototype>
+                                    <uuid>f6338e0007f64adf875f4023db67620c</uuid>
+                                    <expression>forecast(/BaumTemplate 7.2.x/baumStatsZvolsFreePr.[{#SNMPVALUE}],12s,3s)&lt;5</expression>
+                                    <name>After 3 days, volume {#VOLUMENAME} may have less than 5% free space</name>
+                                    <status>DISABLED</status>
+                                    <priority>HIGH</priority>
+                                    <description>Через 3 дня на томе {#VOLUMENAME} может остаться меньше 5% свободного места</description>
+                                </trigger_prototype>
+                                <trigger_prototype>
+                                    <uuid>8fe2d0aeb2db48828398aa5be4d56f44</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsZvolsFreePr.[{#SNMPVALUE}])&lt;=5</expression>
+                                    <name>Critical! {#VOLUMENAME} has less than 5% free space left not available</name>
+                                    <priority>HIGH</priority>
+                                    <description>Критическое предупреждение!
+На пуле {#VOLUMENAME}  осталось меньше 5% свободного пространства</description>
+                                </trigger_prototype>
+                                <trigger_prototype>
+                                    <uuid>9df98c6c168a46e99ba0d46f4e34148e</uuid>
+                                    <expression>last(/BaumTemplate 7.2.x/baumStatsZvolsFreePr.[{#SNMPVALUE}])&lt;=20</expression>
+                                    <name>Warning! {#VOLUMENAME} has less than 20% free space left not available</name>
+                                    <priority>AVERAGE</priority>
+                                    <description>Внимание!
+На томе {#VOLUMENAME} осталось меньше 20% свободного пространства</description>
+                                </trigger_prototype>
+                            </trigger_prototypes>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>8363d85ad2d2431d99f07caf6a221396</uuid>
+                            <name>Logicalused by volume: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.10.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsLogicalused.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Занятно на томе {#VOLUMENAME} (byte)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>5092a611967b4a8592460d890baa27ef</uuid>
+                            <name>Volume name: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.2.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsName.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <trends>0</trends>
+                            <value_type>TEXT</value_type>
+                            <description>Имя тома</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>9d4e2c03773f44b7aec3c5ea94aecccd</uuid>
+                            <name>Volume read troughput: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.3.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsReadBW.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>bps</units>
+                            <description>Количество считываемых в секунду данных с тома {#VOLUMENAME} (Bps)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>9d3b2e53f8904c0d925f76cc3f236def</uuid>
+                            <name>Volume read IOPS: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.5.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsReadIO.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Выполнено операций чтения с тома {#VOLUMENAME}  (iops)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>9ea8d1619c3d4b7eb57dc9b20b51d332</uuid>
+                            <name>Volume read latency: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.7.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsReadWait.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Задержка чтения с тома {#VOLUMENAME}  (ms)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>e2e4c382febc49a0980db92baf65ab80</uuid>
+                            <name>Occupied by a volume on the pool (for thick volumes) (byte): {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.11.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsRefreservation.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>bytes</units>
+                            <description>Занято томом на пуле (для толстых томов) (byte)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>80a24eb39e644551a74b5b6c22e37efa</uuid>
+                            <name>Occupied by volume on the pool (for thin volumes)(byte): {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.12.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsUsedbydataset.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>bytes</units>
+                            <description>Занято томом на пуле (для тонких томов)(byte)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>15de969552424a0ebc444d5c6a7117a2</uuid>
+                            <name>Used by snapshots: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.13.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsUsedbysnapshots.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>bytes</units>
+                            <description>Размер снапшота тома на пуле</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>0614ac8a68414dca8b5979646fcda423</uuid>
+                            <name>Volsize by volume: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.9.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsVolsize.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Размер тома {#VOLUMENAME} (byte)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>7e36fd24b970497d804642f2c5f05a9f</uuid>
+                            <name>Volume write troughput: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.4.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsWriteBW.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <units>bps</units>
+                            <description>Количество записываемых в секунду данных на том {#VOLUMENAME} (Bps)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>068711b46c7c4a13acb868979972498e</uuid>
+                            <name>Volume write IOPS: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.6.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsWriteIO.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Выполнено операций записи на том {#VOLUMENAME}  (iops)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>7091521481e74b04b2ddb0dc9d063f48</uuid>
+                            <name>Volume write latency: {#VOLUMENAME}</name>
+                            <type>SNMP_AGENT</type>
+                            <snmp_oid>.1.3.6.1.4.1.91919191.1.3.6.4.2.1.8.{#SNMPVALUE}</snmp_oid>
+                            <key>baumStatsZvolsWriteWait.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <description>Задержка записи на том {#VOLUMENAME} (ms)</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                        <item_prototype>
+                            <uuid>ed1f880970f241c3b2c900c69f853dbb</uuid>
+                            <name>Total IOPS on volume: {#VOLUMENAME}</name>
+                            <type>CALCULATED</type>
+                            <key>baumStatsZvolTotalIO.[{#SNMPVALUE}]</key>
+                            <delay>30s</delay>
+                            <params>last(//baumStatsZvolsWriteIO.[{#SNMPVALUE}])+last(//baumStatsZvolsReadIO.[{#SNMPVALUE}])</params>
+                            <description>Общая производительность томов {#VOLUMENAME} в процентах</description>
+                            <tags>
+                                <tag>
+                                    <tag>Application</tag>
+                                    <value>Volumes statistics</value>
+                                </tag>
+                            </tags>
+                        </item_prototype>
+                    </item_prototypes>
+                    <graph_prototypes>
+                        <graph_prototype>
+                            <uuid>6a1344347cd84e75ae1897860d66746d</uuid>
+                            <name>Volume read/write IOPS {#VOLUMENAME}</name>
+                            <type>STACKED</type>
+                            <graph_items>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>2774A4</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsZvolsWriteIO.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>2</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsZvolsReadIO.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                        <graph_prototype>
+                            <uuid>f9e2ea89404f4a39ba57c8ae48ff8948</uuid>
+                            <name>Volume read/write latency: {#VOLUMENAME}</name>
+                            <type>STACKED</type>
+                            <graph_items>
+                                <graph_item>
+                                    <color>FF0000</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsZvolsReadWait.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>2E7D32</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsZvolsWriteWait.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                        <graph_prototype>
+                            <uuid>9516125805004338aa0799ed1222e854</uuid>
+                            <name>Volume read/write troughput: {#VOLUMENAME}</name>
+                            <type>STACKED</type>
+                            <graph_items>
+                                <graph_item>
+                                    <color>1A7C11</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsZvolsReadBW.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                                <graph_item>
+                                    <sortorder>1</sortorder>
+                                    <color>F63100</color>
+                                    <item>
+                                        <host>BaumTemplate 7.2.x</host>
+                                        <key>baumStatsZvolsWriteBW.[{#SNMPVALUE}]</key>
+                                    </item>
+                                </graph_item>
+                            </graph_items>
+                        </graph_prototype>
+                    </graph_prototypes>
+                </discovery_rule>
+            </discovery_rules>
+            <dashboards>
+                <dashboard>
+                    <uuid>7bdea76e296c40f3a323bf55a8be061f</uuid>
+                    <name>BaumTemplate</name>
+                    <pages>
+                        <page>
+                            <widgets>
+                                <widget>
+                                    <type>graphprototype</type>
+                                    <width>12</width>
+                                    <height>5</height>
+                                    <fields>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>columns</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>GRAPH_PROTOTYPE</type>
+                                            <name>graphid</name>
+                                            <value>
+                                                <host>BaumTemplate 7.2.x</host>
+                                                <name>Volume read/write IOPS {#VOLUMENAME}</name>
+                                            </value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>rows</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>source_type</name>
+                                            <value>2</value>
+                                        </field>
+                                    </fields>
+                                </widget>
+                                <widget>
+                                    <type>graphprototype</type>
+                                    <y>5</y>
+                                    <width>12</width>
+                                    <height>5</height>
+                                    <fields>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>columns</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>GRAPH_PROTOTYPE</type>
+                                            <name>graphid</name>
+                                            <value>
+                                                <host>BaumTemplate 7.2.x</host>
+                                                <name>Volume read/write latency: {#VOLUMENAME}</name>
+                                            </value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>rows</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>source_type</name>
+                                            <value>2</value>
+                                        </field>
+                                    </fields>
+                                </widget>
+                                <widget>
+                                    <type>graphprototype</type>
+                                    <y>10</y>
+                                    <width>12</width>
+                                    <height>5</height>
+                                    <fields>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>columns</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>GRAPH_PROTOTYPE</type>
+                                            <name>graphid</name>
+                                            <value>
+                                                <host>BaumTemplate 7.2.x</host>
+                                                <name>Node {#NODENAME} CPU Load</name>
+                                            </value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>rows</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>source_type</name>
+                                            <value>2</value>
+                                        </field>
+                                    </fields>
+                                </widget>
+                                <widget>
+                                    <type>graph</type>
+                                    <y>15</y>
+                                    <width>12</width>
+                                    <height>5</height>
+                                    <fields>
+                                        <field>
+                                            <type>GRAPH</type>
+                                            <name>graphid</name>
+                                            <value>
+                                                <host>BaumTemplate 7.2.x</host>
+                                                <name>Reads/writes from cache</name>
+                                            </value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>source_type</name>
+                                            <value>0</value>
+                                        </field>
+                                    </fields>
+                                </widget>
+                                <widget>
+                                    <type>graphprototype</type>
+                                    <y>20</y>
+                                    <width>12</width>
+                                    <height>5</height>
+                                    <fields>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>columns</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>GRAPH_PROTOTYPE</type>
+                                            <name>graphid</name>
+                                            <value>
+                                                <host>BaumTemplate 7.2.x</host>
+                                                <name>Node 1 {#CPUNODE1NAME} Current temperature:</name>
+                                            </value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>rows</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>source_type</name>
+                                            <value>2</value>
+                                        </field>
+                                    </fields>
+                                </widget>
+                                <widget>
+                                    <type>graph</type>
+                                    <y>25</y>
+                                    <width>12</width>
+                                    <height>5</height>
+                                    <fields>
+                                        <field>
+                                            <type>GRAPH</type>
+                                            <name>graphid</name>
+                                            <value>
+                                                <host>BaumTemplate 7.2.x</host>
+                                                <name>First/second level cache hit</name>
+                                            </value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>source_type</name>
+                                            <value>0</value>
+                                        </field>
+                                    </fields>
+                                </widget>
+                                <widget>
+                                    <type>graphprototype</type>
+                                    <x>12</x>
+                                    <y>20</y>
+                                    <width>12</width>
+                                    <height>5</height>
+                                    <fields>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>columns</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>GRAPH_PROTOTYPE</type>
+                                            <name>graphid</name>
+                                            <value>
+                                                <host>BaumTemplate 7.2.x</host>
+                                                <name>Node 2 {#CPUNODE2NAME} Current temperature:</name>
+                                            </value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>rows</name>
+                                            <value>1</value>
+                                        </field>
+                                        <field>
+                                            <type>INTEGER</type>
+                                            <name>source_type</name>
+                                            <value>2</value>
+                                        </field>
+                                    </fields>
+                                </widget>
+                            </widgets>
+                        </page>
+                    </pages>
+                </dashboard>
+            </dashboards>
+            <valuemaps>
+                <valuemap>
+                    <uuid>d5091584bbb24669b39d64c230cc8e9e</uuid>
+                    <name>BAUM-MIB::baumStatsDisksIsError</name>
+                    <mappings>
+                        <mapping>
+                            <value>0</value>
+                            <newvalue>Disk work properly</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>1</value>
+                            <newvalue>he disk is not visible on the node(s)!</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>2</value>
+                            <newvalue>SMART reported bad ascq</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>3</value>
+                            <newvalue>SMART reported bad asc</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>4</value>
+                            <newvalue>Disk temperature threshold exceeded!</newvalue>
+                        </mapping>
+                    </mappings>
+                </valuemap>
+                <valuemap>
+                    <uuid>73c8276a9b6f4a3eb7ea8d079a9754d4</uuid>
+                    <name>BAUM-MIB::CPUStatus</name>
+                    <mappings>
+                        <mapping>
+                            <value>1</value>
+                            <newvalue>Ok</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>2</value>
+                            <newvalue>Non Recoverable</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>3</value>
+                            <newvalue>Critical</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>4</value>
+                            <newvalue>Non-Critical</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>5</value>
+                            <newvalue>Not Specified</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>6</value>
+                            <newvalue>Not Available</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>7</value>
+                            <newvalue>Unknown</newvalue>
+                        </mapping>
+                    </mappings>
+                </valuemap>
+                <valuemap>
+                    <uuid>7ce88718841f4b28a9b4ed9a339f34d0</uuid>
+                    <name>BAUM-MIB::EthernetLinkStatus</name>
+                    <mappings>
+                        <mapping>
+                            <value>0</value>
+                            <newvalue>UNKNOWN</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>1</value>
+                            <newvalue>NOTPRESENT</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>2</value>
+                            <newvalue>DOWN</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>3</value>
+                            <newvalue>LOWERLAYERDOWN</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>4</value>
+                            <newvalue>TESTING</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>5</value>
+                            <newvalue>DORMANT</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>6</value>
+                            <newvalue>UP</newvalue>
+                        </mapping>
+                    </mappings>
+                </valuemap>
+                <valuemap>
+                    <uuid>6361fc394ea941829c7726f734fe51c9</uuid>
+                    <name>BAUM-MIB::FanPsuSasbackplaneStatus</name>
+                    <mappings>
+                        <mapping>
+                            <value>1</value>
+                            <newvalue>Ok</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>2</value>
+                            <newvalue>Critical</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>3</value>
+                            <newvalue>Unknown</newvalue>
+                        </mapping>
+                    </mappings>
+                </valuemap>
+                <valuemap>
+                    <uuid>bad9d34012a9428d8c64b97b3e153b77</uuid>
+                    <name>BAUM-MIB::FCPortStatus</name>
+                    <mappings>
+                        <mapping>
+                            <value>1</value>
+                            <newvalue>Online</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>2</value>
+                            <newvalue>Linkdown</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>3</value>
+                            <newvalue>Unknown</newvalue>
+                        </mapping>
+                    </mappings>
+                </valuemap>
+                <valuemap>
+                    <uuid>8a3b7157daff4eb8af516f266b294bcf</uuid>
+                    <name>BAUM-MIB::PoolStatus</name>
+                    <mappings>
+                        <mapping>
+                            <value>1</value>
+                            <newvalue>Online</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>2</value>
+                            <newvalue>Degraded</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>3</value>
+                            <newvalue>Faulted</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>6</value>
+                            <newvalue>Unavail</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>7</value>
+                            <newvalue>Unknown status</newvalue>
+                        </mapping>
+                    </mappings>
+                </valuemap>
+                <valuemap>
+                    <uuid>37dc79ec9bde4e2aafb30026986116e1</uuid>
+                    <name>BAUM-MIB::SASPortStatus</name>
+                    <mappings>
+                        <mapping>
+                            <value>1</value>
+                            <newvalue>Up</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>2</value>
+                            <newvalue>Down</newvalue>
+                        </mapping>
+                        <mapping>
+                            <value>3</value>
+                            <newvalue>Unknown</newvalue>
+                        </mapping>
+                    </mappings>
+                </valuemap>
+            </valuemaps>
+        </template>
+    </templates>
+    <graphs>
+        <graph>
+            <uuid>3ef6535c451b4de78c93e930d805ebc7</uuid>
+            <name>First/second level cache hit</name>
+            <graph_items>
+                <graph_item>
+                    <color>1A7C11</color>
+                    <item>
+                        <host>BaumTemplate 7.2.x</host>
+                        <key>baumStatsCommonCacheL1Hit</key>
+                    </item>
+                </graph_item>
+                <graph_item>
+                    <sortorder>1</sortorder>
+                    <color>F63100</color>
+                    <item>
+                        <host>BaumTemplate 7.2.x</host>
+                        <key>baumStatsCommonCacheL2Hit</key>
+                    </item>
+                </graph_item>
+            </graph_items>
+        </graph>
+        <graph>
+            <uuid>975126a953b84c20b18337b44ac54ac5</uuid>
+            <name>Reads/writes from cache</name>
+            <graph_items>
+                <graph_item>
+                    <color>F63100</color>
+                    <item>
+                        <host>BaumTemplate 7.2.x</host>
+                        <key>baumStatsCommonCacheReadBack</key>
+                    </item>
+                </graph_item>
+            </graph_items>
+        </graph>
+    </graphs>
+</zabbix_export>

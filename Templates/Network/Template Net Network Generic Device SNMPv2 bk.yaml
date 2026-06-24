@@ -1,0 +1,18 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 36bff6c29af64692839d077febfc7079
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: 67332e679035423f85090aa985947c37
+      template: 'Template Net Network Generic Device SNMPv2'
+      name: 'Template Net Network Generic Device SNMPv2'
+      description: |
+        Template Net Network Generic Device version: 0.15
+        Overview: Use this template if you can't find the template for specific vendor or device family.
+      templates:
+        - name: 'Template Module EtherLike-MIB SNMPv2'
+        - name: 'Template Module Generic SNMPv2'
+        - name: 'Template Module Interfaces Simple SNMPv2'
+      groups:
+        - name: 'Templates/Network devices'

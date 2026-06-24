@@ -1,0 +1,344 @@
+zabbix_export:
+  version: '7.0'
+
+  templates:
+    - uuid: 6f7ddf9e6c8e4bf4a4725df3180bfe22
+      template: 'Template App HTTPS Certificates Auto Discovery by Subnet v2'
+      name: 'Template App HTTPS Certificates Auto Discovery by Subnet v2'
+      description: |
+        Мониторинг SSL/TLS-сертификатов, автоматически найденных в подсети.
+        v2:
+        - reverse DNS/PTR lookup для IP: если найдено имя, оно используется как hostname/SNI;
+        - IP остаётся как address для подключения;
+        - добавлен отдельный триггер "SSL certificate has expired!!!";
+        - триггеры 40/15/5 дней зависят от expired, чтобы не плодить события после истечения.
+
+        Требуется:
+        - external script https_subnet_discovery.py на Zabbix server/proxy;
+        - zabbix-agent2 на техническом хосте для web.certificate.get[].
+
+      groups:
+        - name: Templates/Applications
+
+      macros:
+        - macro: '{$CERT.SCAN.CIDRS}'
+          value: '192.0.2.0/24'
+          description: 'CIDR-подсети для сканирования. Несколько подсетей через запятую: 192.0.2.0/24,198.51.100.0/24'
+
+        - macro: '{$CERT.SCAN.PORTS}'
+          value: '443'
+          description: 'Порты для поиска HTTPS/TLS. Несколько портов через запятую: 443,8443,9443'
+
+        - macro: '{$CERT.SCAN.TIMEOUT}'
+          value: '1'
+          description: 'Таймаут TCP-подключения к одному IP:port, секунд.'
+
+        - macro: '{$CERT.SCAN.WORKERS}'
+          value: '64'
+          description: 'Количество параллельных потоков сканирования.'
+
+        - macro: '{$CERT.SCAN.MAX_HOSTS}'
+          value: '1024'
+          description: 'Защита от случайного запуска по слишком большой подсети.'
+
+        - macro: '{$CERT.SCAN.USE_PTR}'
+          value: '1'
+          description: '1 = пробовать reverse DNS/PTR для IP и использовать найденное имя как hostname/SNI; 0 = всегда использовать IP.'
+
+        - macro: '{$CERT.SCAN.VERIFY_PTR}'
+          value: '0'
+          description: '1 = использовать PTR-имя только если forward DNS этого имени резолвится обратно в исходный IP; 0 = доверять PTR.'
+
+        - macro: '{$CERT.EXPIRY.WARN_DAYS}'
+          value: '40'
+          description: 'Warning: сертификат истекает менее чем через N дней.'
+
+        - macro: '{$CERT.EXPIRY.AVG_DAYS}'
+          value: '15'
+          description: 'Average: сертификат истекает менее чем через N дней.'
+
+        - macro: '{$CERT.EXPIRY.HIGH_DAYS}'
+          value: '5'
+          description: 'High: сертификат истекает менее чем через N дней.'
+
+      discovery_rules:
+        - uuid: 1e6a91cb1af8432fae4cd0293de4ef69
+          name: 'HTTPS services discovery by subnet'
+          type: EXTERNAL
+          key: 'https_subnet_discovery.py["{$CERT.SCAN.CIDRS}","{$CERT.SCAN.PORTS}","{$CERT.SCAN.TIMEOUT}","{$CERT.SCAN.WORKERS}","{$CERT.SCAN.MAX_HOSTS}","{$CERT.SCAN.USE_PTR}","{$CERT.SCAN.VERIFY_PTR}"]'
+          delay: 12h
+          lifetime: 7d
+          description: |
+            Сканирует заданные подсети на открытые TLS/HTTPS-порты и создаёт LLD-объекты.
+            Если {$CERT.SCAN.USE_PTR}=1, скрипт делает reverse DNS/PTR lookup:
+            - {#CERT.HOSTNAME} = найденное DNS-имя или IP;
+            - {#CERT.IP} = IP для подключения;
+            - {#CERT.RESOLVED_BY_PTR} = yes/no.
+
+            Для web.certificate.get[] это даёт:
+            hostname/SNI = {#CERT.HOSTNAME}
+            address       = {#CERT.IP}
+
+          item_prototypes:
+            - uuid: 5eb5e289e9124fd894ad75f9e663a4ba
+              name: 'Cert [{#CERT.NAME}]: Get raw data'
+              type: ZABBIX_PASSIVE
+              key: 'web.certificate.get[{#CERT.HOSTNAME},{#CERT.PORT},{#CERT.IP}]'
+              delay: 6h
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              description: 'Сырые JSON-данные SSL/TLS-сертификата. Hostname/SNI: {#CERT.HOSTNAME}; address: {#CERT.IP}; PTR: {#CERT.RESOLVED_BY_PTR}.'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 6h
+              tags:
+                - tag: component
+                  value: certificate
+                - tag: target
+                  value: '{#CERT.NAME}'
+                - tag: ip
+                  value: '{#CERT.IP}'
+                - tag: ptr
+                  value: '{#CERT.RESOLVED_BY_PTR}'
+
+            - uuid: a709ca9d33d347d1a606d24bde89e392
+              name: 'Cert [{#CERT.NAME}]: Expires on'
+              type: DEPENDENT
+              key: 'cert.autoscan.not_after[{#CERT.ID}]'
+              delay: '0'
+              history: 30d
+              trends: '0'
+              value_type: UNSIGNED
+              units: unixtime
+              description: 'Дата окончания действия сертификата.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.x509.not_after.timestamp
+              master_item:
+                key: 'web.certificate.get[{#CERT.HOSTNAME},{#CERT.PORT},{#CERT.IP}]'
+              tags:
+                - tag: component
+                  value: certificate
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: 69435ce885de41fb9a6ef89149420490
+              name: 'Cert [{#CERT.NAME}]: Valid from'
+              type: DEPENDENT
+              key: 'cert.autoscan.not_before[{#CERT.ID}]'
+              delay: '0'
+              history: 30d
+              trends: '0'
+              value_type: UNSIGNED
+              units: unixtime
+              description: 'Дата начала действия сертификата.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.x509.not_before.timestamp
+              master_item:
+                key: 'web.certificate.get[{#CERT.HOSTNAME},{#CERT.PORT},{#CERT.IP}]'
+              tags:
+                - tag: component
+                  value: certificate
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: 0c73c56e8ffb4e55be6dc80c8c0b2b45
+              name: 'Cert [{#CERT.NAME}]: Validation result'
+              type: DEPENDENT
+              key: 'cert.autoscan.validation[{#CERT.ID}]'
+              delay: '0'
+              history: 7d
+              trends: '0'
+              value_type: CHAR
+              description: 'Результат проверки сертификата.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.result.value
+              master_item:
+                key: 'web.certificate.get[{#CERT.HOSTNAME},{#CERT.PORT},{#CERT.IP}]'
+              tags:
+                - tag: component
+                  value: certificate
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: 9174555642974dfb897ea3fe1a7cd932
+              name: 'Cert [{#CERT.NAME}]: Validation message'
+              type: DEPENDENT
+              key: 'cert.autoscan.message[{#CERT.ID}]'
+              delay: '0'
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              description: 'Сообщение проверки сертификата.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.result.message
+              master_item:
+                key: 'web.certificate.get[{#CERT.HOSTNAME},{#CERT.PORT},{#CERT.IP}]'
+              tags:
+                - tag: component
+                  value: certificate
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: c4a943f6f0474a6d8b0f10ab7d0d692d
+              name: 'Cert [{#CERT.NAME}]: Subject'
+              type: DEPENDENT
+              key: 'cert.autoscan.subject[{#CERT.ID}]'
+              delay: '0'
+              history: 30d
+              trends: '0'
+              value_type: TEXT
+              description: 'Subject сертификата.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.x509.subject
+              master_item:
+                key: 'web.certificate.get[{#CERT.HOSTNAME},{#CERT.PORT},{#CERT.IP}]'
+              tags:
+                - tag: component
+                  value: certificate
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: 027cebb0aff8442aa7f7a6dddc1b5f2e
+              name: 'Cert [{#CERT.NAME}]: Issuer'
+              type: DEPENDENT
+              key: 'cert.autoscan.issuer[{#CERT.ID}]'
+              delay: '0'
+              history: 30d
+              trends: '0'
+              value_type: TEXT
+              description: 'Issuer сертификата.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.x509.issuer
+              master_item:
+                key: 'web.certificate.get[{#CERT.HOSTNAME},{#CERT.PORT},{#CERT.IP}]'
+              tags:
+                - tag: component
+                  value: certificate
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: 96f9591e33c0450ca1d2831cc74807f4
+              name: 'Cert [{#CERT.NAME}]: SHA1 fingerprint'
+              type: DEPENDENT
+              key: 'cert.autoscan.sha1_fingerprint[{#CERT.ID}]'
+              delay: '0'
+              history: 30d
+              trends: '0'
+              value_type: CHAR
+              description: 'SHA1 fingerprint сертификата.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.sha1_fingerprint
+              master_item:
+                key: 'web.certificate.get[{#CERT.HOSTNAME},{#CERT.PORT},{#CERT.IP}]'
+              tags:
+                - tag: component
+                  value: certificate
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+          trigger_prototypes:
+            - uuid: 302c46f4093d47d6b8456d5b0d33dd01
+              expression: 'last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.not_after[{#CERT.ID}])<now()'
+              name: 'Cert [{#CERT.NAME}]: SSL certificate has expired!!!'
+              priority: DISASTER
+              description: 'Сертификат уже истёк.'
+              tags:
+                - tag: scope
+                  value: availability
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: bfe2342ea8cb4ac292f389cbb11f9672
+              expression: '(last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.not_after[{#CERT.ID}])-now())/86400<{$CERT.EXPIRY.WARN_DAYS}'
+              name: 'Cert [{#CERT.NAME}]: SSL certificate expires in less than {$CERT.EXPIRY.WARN_DAYS} days'
+              priority: WARNING
+              description: 'Сертификат скоро истекает.'
+              dependencies:
+                - name: 'Cert [{#CERT.NAME}]: SSL certificate expires in less than {$CERT.EXPIRY.AVG_DAYS} days'
+                  expression: '(last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.not_after[{#CERT.ID}])-now())/86400<{$CERT.EXPIRY.AVG_DAYS}'
+                - name: 'Cert [{#CERT.NAME}]: SSL certificate has expired!!!'
+                  expression: 'last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.not_after[{#CERT.ID}])<now()'
+              tags:
+                - tag: scope
+                  value: notice
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: 4939749802074066a76bfdf134dcd79c
+              expression: '(last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.not_after[{#CERT.ID}])-now())/86400<{$CERT.EXPIRY.AVG_DAYS}'
+              name: 'Cert [{#CERT.NAME}]: SSL certificate expires in less than {$CERT.EXPIRY.AVG_DAYS} days'
+              priority: AVERAGE
+              description: 'Сертификат нужно срочно продлить.'
+              dependencies:
+                - name: 'Cert [{#CERT.NAME}]: SSL certificate expires in less than {$CERT.EXPIRY.HIGH_DAYS} days'
+                  expression: '(last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.not_after[{#CERT.ID}])-now())/86400<{$CERT.EXPIRY.HIGH_DAYS}'
+                - name: 'Cert [{#CERT.NAME}]: SSL certificate has expired!!!'
+                  expression: 'last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.not_after[{#CERT.ID}])<now()'
+              tags:
+                - tag: scope
+                  value: notice
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: 8a9adf6d837543379c9793f2b2e9a651
+              expression: '(last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.not_after[{#CERT.ID}])-now())/86400<{$CERT.EXPIRY.HIGH_DAYS}'
+              name: 'Cert [{#CERT.NAME}]: SSL certificate expires in less than {$CERT.EXPIRY.HIGH_DAYS} days'
+              priority: HIGH
+              description: 'Сертификат почти истёк.'
+              dependencies:
+                - name: 'Cert [{#CERT.NAME}]: SSL certificate has expired!!!'
+                  expression: 'last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.not_after[{#CERT.ID}])<now()'
+              tags:
+                - tag: scope
+                  value: notice
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+            - uuid: 7c480dd7d7604f3eb9f20fb102402778
+              expression: 'find(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.validation[{#CERT.ID}],,"like","invalid")=1'
+              name: 'Cert [{#CERT.NAME}]: SSL certificate validation is not valid'
+              priority: INFO
+              description: |
+                Сертификат не прошёл валидацию.
+                Если {#CERT.RESOLVED_BY_PTR}=no, вероятно, PTR-записи нет и проверка шла по IP.
+                Если {#CERT.RESOLVED_BY_PTR}=yes, но всё равно invalid — проверь, что PTR-имя совпадает с SAN/CN сертификата.
+              tags:
+                - tag: scope
+                  value: availability
+                - tag: target
+                  value: '{#CERT.NAME}'
+                - tag: ptr
+                  value: '{#CERT.RESOLVED_BY_PTR}'
+
+            - uuid: 946e70e5d6a046ec88f51570d8044f44
+              expression: 'last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.sha1_fingerprint[{#CERT.ID}])<>last(/Template App HTTPS Certificates Auto Discovery by Subnet v2/cert.autoscan.sha1_fingerprint[{#CERT.ID}],#2)'
+              name: 'Cert [{#CERT.NAME}]: Fingerprint has changed'
+              priority: INFO
+              description: 'Fingerprint сертификата изменился. Если сертификат не перевыпускался планово — проверь сайт.'
+              tags:
+                - tag: scope
+                  value: security
+                - tag: target
+                  value: '{#CERT.NAME}'
+
+      tags:
+        - tag: class
+          value: application
+        - tag: target
+          value: certificate

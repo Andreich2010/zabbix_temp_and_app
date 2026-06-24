@@ -1,0 +1,1663 @@
+{
+    "zabbix_export": {
+        "version": "7.0",
+        "template_groups": [
+            {
+                "uuid": "96397bfe191740ce884660bda2758f28",
+                "name": "Templates/Applications"
+            }
+        ],
+        "templates": [
+            {
+                "uuid": "62f7a74cb6774ecbae5f77119ef3d6bc",
+                "template": "VMWARE v.2.4.1",
+                "name": "VMWARE v.2.4.1",
+                "description": "Custom VMware vCenter REST monitoring template v.2.4 for Zabbix 7.0.23. Uses one lightweight master collector for frequent VM summary and a separate slow VM details collector for guest OS and disk inventory.",
+                "vendor": {
+                    "name": "Custom",
+                    "version": "2.3"
+                },
+                "groups": [
+                    {
+                        "name": "Templates/Applications"
+                    }
+                ],
+                "items": [
+                    {
+                        "uuid": "5bbebbcde44940d5b8a564f7f0527f7d",
+                        "name": "VMWARE v.2.4.1: Collect vCenter REST summary data",
+                        "type": "SCRIPT",
+                        "key": "vmware.v2.collect",
+                        "delay": "{$VMWARE.V2.COLLECT.INTERVAL}",
+                        "history": "0",
+                        "value_type": "TEXT",
+                        "trends": "0",
+                        "params": "var Vcenter = {\n  params: {},\n  token: '',\n  session_path: '',\n  error_msg: '',\n  result: {\n    session: {status: 0, path: '', http_code: 0},\n    appliance: {health: {system: '', database: '', system_error: '', database_error: ''}},\n    diagnostics: {warnings: []},\n    vms: [],\n    summary: {vm_total: 0, vm_powered_on: 0, vm_powered_off: 0, vm_suspended: 0},\n    error: ''\n  },\n\n  endsWith: function (str, suffix) {\n    return typeof str === 'string' && str.length >= suffix.length && str.substring(str.length - suffix.length) === suffix;\n  },\n\n  setParams: function (params) {\n    var fields = ['url', 'username', 'password'];\n    for (var i = 0; i < fields.length; i++) {\n      var f = fields[i];\n      if (typeof params !== 'object' || typeof params[f] === 'undefined' || params[f] === '') {\n        throw 'Required param is not set: ' + f + '.';\n      }\n    }\n\n    if (this.endsWith(params.url, '/')) {\n      params.url = params.url.substring(0, params.url.length - 1);\n    }\n    if (params.url.indexOf('/sdk') !== -1) {\n      params.url = params.url.replace('/sdk', '');\n    }\n\n    params.session_endpoint = params.session_endpoint || '/rest/com/vmware/cis/session';\n    params.session_endpoint = params.session_endpoint.charAt(0) === '/' ? params.session_endpoint : '/' + params.session_endpoint;\n    params.collect_vm_details = String(params.collect_vm_details || 'false').toLowerCase() === 'true';\n    params.vm_details_limit = parseInt(params.vm_details_limit || '0', 10) || 0;\n\n    Vcenter.params = params;\n  },\n\n  parseResponse: function (response) {\n    if (response === null || typeof response === 'undefined' || response === '') {\n      return response;\n    }\n    try {\n      var parsed = JSON.parse(response);\n      if (parsed && typeof parsed.value !== 'undefined') {\n        return parsed.value;\n      }\n      return parsed;\n    } catch (e) {\n      if (typeof response === 'string' && response.length >= 2 && response.charAt(0) === '\"' && response.charAt(response.length - 1) === '\"') {\n        return response.substring(1, response.length - 1);\n      }\n      return response;\n    }\n  },\n\n  newRequest: function () {\n    var req = new HttpRequest();\n    if (typeof Vcenter.params.proxy !== 'undefined' && Vcenter.params.proxy !== '') {\n      req.setProxy(Vcenter.params.proxy);\n    }\n    req.addHeader('Accept: application/json');\n    req.addHeader('Content-Type: application/json');\n    return req;\n  },\n\n  login: function () {\n    var req = this.newRequest();\n    var resp;\n\n    req.setHttpAuth(HTTPAUTH_BASIC, Vcenter.params.username, Vcenter.params.password);\n    Zabbix.log(4, '[ VMWARE v.2 ] Login request: ' + Vcenter.params.url + Vcenter.params.session_endpoint);\n    resp = req.post(Vcenter.params.url + Vcenter.params.session_endpoint, '');\n\n    Vcenter.result.session.http_code = req.getStatus();\n    Vcenter.result.session.path = Vcenter.params.session_endpoint;\n    Vcenter.session_path = Vcenter.params.session_endpoint;\n\n    if (req.getStatus() < 200 || req.getStatus() >= 300) {\n      Vcenter.result.session.status = 0;\n      throw 'Cannot create VMware API session. HTTP status: ' + req.getStatus();\n    }\n\n    Vcenter.token = Vcenter.parseResponse(resp);\n    if (!Vcenter.token || typeof Vcenter.token !== 'string') {\n      Vcenter.result.session.status = 0;\n      throw 'VMware API session token is empty or invalid.';\n    }\n\n    Vcenter.result.session.status = 1;\n    return true;\n  },\n\n  requestOnce: function (path, method) {\n    var req = this.newRequest();\n    var response;\n\n    req.setHttpAuth(HTTPAUTH_NONE);\n    // vSphere 7 REST/vAPI expects the session token primarily in the vmware-api-session-id header.\n    // Cookie is kept as compatibility fallback for endpoints/installations that still accept it.\n    req.addHeader('vmware-api-session-id: ' + Vcenter.token);\n    req.addHeader('Cookie: vmware-api-session-id=' + Vcenter.token);\n\n    Zabbix.log(4, '[ VMWARE v.2 ] Request: ' + Vcenter.params.url + path + ' [' + method + ']');\n\n    if (method === 'get') {\n      response = req.get(Vcenter.params.url + path);\n    } else if (method === 'post') {\n      response = req.post(Vcenter.params.url + path, '');\n    } else if (method === 'delete') {\n      response = req.delete(Vcenter.params.url + path);\n    } else {\n      throw 'Unsupported HTTP method: ' + method;\n    }\n\n    return {status: req.getStatus(), body: response};\n  },\n\n  request: function (path, method) {\n    var r = this.requestOnce(path, method);\n\n    // If session is unexpectedly dead inside the same collection cycle, recreate it once and retry.\n    if (r.status === 401 || r.status === 403) {\n      Zabbix.log(3, '[ VMWARE v.2 ] API session is not valid, trying to create a new session and retry once. HTTP status: ' + r.status);\n      Vcenter.login();\n      r = this.requestOnce(path, method);\n    }\n\n    if (r.status < 200 || r.status >= 300) {\n      throw 'VMware API request failed: ' + path + '. HTTP status: ' + r.status + '. Response: ' + r.body;\n    }\n\n    return this.parseResponse(r.body);\n  },\n\n  normalizeHealth: function (value) {\n    if (typeof value === 'object' && value !== null) {\n      if (typeof value.value !== 'undefined') value = value.value;\n      else if (typeof value.status !== 'undefined') value = value.status;\n    }\n    if (typeof value === 'undefined' || value === null || value === '') return 'UNKNOWN';\n    return String(value).replace(/^\"|\"$/g, '').toUpperCase();\n  },\n\n  collectHealth: function () {\n    var system = '';\n    var database = '';\n    var system_error = '';\n    var database_error = '';\n\n    // Do not abort whole collection if appliance health endpoints are not allowed for this user.\n    // Some vCenter roles can read /rest/vcenter/vm but get 403 on appliance health endpoints.\n    try {\n      system = this.request('/api/appliance/health/system', 'get');\n    } catch (e1) {\n      system_error = String(e1);\n      try {\n        system = this.request('/rest/appliance/health/system', 'get');\n        system_error = '';\n      } catch (e2) {\n        system_error = system_error + ' | fallback /rest/appliance/health/system failed: ' + String(e2);\n        Vcenter.result.diagnostics.warnings.push('appliance system health unavailable: ' + system_error);\n      }\n    }\n\n    Vcenter.result.appliance.health.system = system_error ? 'UNKNOWN' : this.normalizeHealth(system);\n    Vcenter.result.appliance.health.system_error = system_error;\n\n    try {\n      database = this.request('/api/appliance/health/database', 'get');\n      Vcenter.result.appliance.health.database = this.normalizeHealth(database);\n    } catch (e3) {\n      database_error = String(e3);\n      // Database health endpoint may be unavailable on some vCenter builds/roles.\n      Vcenter.result.appliance.health.database = 'NOT_AVAILABLE';\n      Vcenter.result.appliance.health.database_error = database_error;\n      Vcenter.result.diagnostics.warnings.push('appliance database health unavailable: ' + database_error);\n    }\n  },\n\n  collectVMs: function () {\n    var list = this.request('/rest/vcenter/vm', 'get');\n    var vms = [];\n    var on = 0, off = 0, suspended = 0;\n\n    if (!(list instanceof Array)) {\n      list = [];\n    }\n\n    for (var i = 0; i < list.length; i++) {\n      var vm = list[i] || {};\n      var item = {\n        vm: vm.vm || '',\n        name: String(vm.name || '').replace(/[\\r\\n]+/g, ' ').replace(/^\\s+|\\s+$/g, ''),\n        power_state: vm.power_state || 'UNKNOWN',\n        cpu_count: typeof vm.cpu_count !== 'undefined' ? vm.cpu_count : null,\n        memory_size_MiB: typeof vm.memory_size_MiB !== 'undefined' ? vm.memory_size_MiB : null\n      };\n\n      if (item.power_state === 'POWERED_ON') on++;\n      else if (item.power_state === 'POWERED_OFF') off++;\n      else if (item.power_state === 'SUSPENDED') suspended++;\n\n      vms.push(item);\n    }\n\n    Vcenter.result.vms = vms;\n    Vcenter.result.summary.vm_total = vms.length;\n    Vcenter.result.summary.vm_powered_on = on;\n    Vcenter.result.summary.vm_powered_off = off;\n    Vcenter.result.summary.vm_suspended = suspended;\n  },\n\n  collectVMDetails: function () {\n    if (!Vcenter.params.collect_vm_details || Vcenter.params.vm_details_limit <= 0) {\n      return;\n    }\n\n    var limit = Vcenter.params.vm_details_limit;\n    if (limit > Vcenter.result.vms.length) limit = Vcenter.result.vms.length;\n\n    for (var i = 0; i < limit; i++) {\n      try {\n        var id = Vcenter.result.vms[i].vm;\n        var detail = this.request('/api/vcenter/vm/' + encodeURIComponent(id), 'get');\n        Vcenter.result.vms[i].detail = {\n          guest_OS: detail.guest_OS || '',\n          hardware_version: detail.hardware && detail.hardware.version ? detail.hardware.version : '',\n          cpu_cores_per_socket: detail.cpu && typeof detail.cpu.cores_per_socket !== 'undefined' ? detail.cpu.cores_per_socket : null,\n          memory_size_MiB: detail.memory && typeof detail.memory.size_MiB !== 'undefined' ? detail.memory.size_MiB : Vcenter.result.vms[i].memory_size_MiB\n        };\n      } catch (e) {\n        Vcenter.result.vms[i].detail_error = String(e);\n      }\n    }\n  }\n};\n\ntry {\n  Vcenter.setParams(JSON.parse(value));\n  Vcenter.login();\n  Vcenter.collectHealth();\n  Vcenter.collectVMs();\n} catch (error) {\n  Zabbix.log(3, '[ VMWARE v.2 ] ERROR: ' + error);\n  Vcenter.result.error = String(error);\n}\n\nreturn JSON.stringify(Vcenter.result);",
+                        "description": "Lightweight master collector. Gets one REST session and collects appliance health and /rest/vcenter/vm summary. Does not collect heavy per-VM details.",
+                        "timeout": "{$VMWARE.V2.TIMEOUT}",
+                        "parameters": [
+                            {
+                                "name": "collect_vm_details",
+                                "value": "{$VMWARE.V2.VM.DETAILS.ENABLED}"
+                            },
+                            {
+                                "name": "password",
+                                "value": "{$VMWARE.V2.PASSWORD}"
+                            },
+                            {
+                                "name": "proxy",
+                                "value": "{$VMWARE.V2.PROXY}"
+                            },
+                            {
+                                "name": "session_endpoint",
+                                "value": "{$VMWARE.V2.SESSION.ENDPOINT}"
+                            },
+                            {
+                                "name": "url",
+                                "value": "{$VMWARE.V2.URL}"
+                            },
+                            {
+                                "name": "username",
+                                "value": "{$VMWARE.V2.USERNAME}"
+                            },
+                            {
+                                "name": "vm_details_limit",
+                                "value": "{$VMWARE.V2.VM.DETAILS.LIMIT}"
+                            }
+                        ],
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "raw"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "546cc801cec44086acdd011191fbfd31",
+                        "name": "VMWARE v.2.4.1: Collection error",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.collect.error",
+                        "delay": "0",
+                        "history": "7d",
+                        "trends": "0",
+                        "value_type": "CHAR",
+                        "description": "Collection error text from master JavaScript item.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.error"
+                                ],
+                                "error_handler": "CUSTOM_VALUE",
+                                "error_handler_params": ""
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "15m"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "status"
+                            }
+                        ],
+                        "triggers": [
+                            {
+                                "uuid": "704fc78fc17e4a6e82626747de1ab32a",
+                                "expression": "length(last(/VMWARE v.2/vmware.v2.collect.error))>0",
+                                "name": "VMWARE v.2: Failed to collect vCenter REST data",
+                                "opdata": "Current error: {ITEM.LASTVALUE}",
+                                "priority": "WARNING",
+                                "tags": [
+                                    {
+                                        "tag": "scope",
+                                        "value": "availability"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "5db4ba0620594c55933cc372676aa874",
+                        "name": "VMWARE v.2.4.1: REST session status",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.session.status",
+                        "delay": "0",
+                        "history": "7d",
+                        "trends": "90d",
+                        "description": "1 means the script successfully received a vCenter REST API session token during the current collection cycle.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.session.status"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "session"
+                            }
+                        ],
+                        "valuemap": {
+                            "name": "VMWARE v.2.4.1 Session status"
+                        },
+                        "triggers": [
+                            {
+                                "uuid": "8875005324f245b1a1797890ab9522de",
+                                "expression": "last(/VMWARE v.2/vmware.v2.session.status)=0",
+                                "name": "VMWARE v.2: REST session is not established",
+                                "priority": "WARNING",
+                                "tags": [
+                                    {
+                                        "tag": "scope",
+                                        "value": "availability"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "42566a23d99749dfadf9482392240e56",
+                        "name": "VMWARE v.2.4.1: REST session endpoint",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.session.endpoint",
+                        "delay": "0",
+                        "history": "7d",
+                        "trends": "0",
+                        "value_type": "CHAR",
+                        "description": "Session endpoint used by the script.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.session.path"
+                                ],
+                                "error_handler": "CUSTOM_VALUE",
+                                "error_handler_params": ""
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1d"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "session"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "78fba220550f47a0869b455e37cc3a0c",
+                        "name": "VMWARE v.2.4.1: Appliance system health",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.appliance.health.system",
+                        "delay": "0",
+                        "history": "7d",
+                        "trends": "90d",
+                        "description": "Collected from /api/appliance/health/system with fallback to /rest/appliance/health/system.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.appliance.health.system"
+                                ]
+                            },
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var m = {'GREEN':0,'YELLOW':1,'ORANGE':2,'RED':3,'GRAY':4,'UNKNOWN':5,'NOT_AVAILABLE':6};\nvar v = String(value || 'UNKNOWN').toUpperCase();\nreturn typeof m[v] !== 'undefined' ? m[v] : 5;"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "health"
+                            }
+                        ],
+                        "valuemap": {
+                            "name": "VMWARE v.2.4.1 Health state"
+                        },
+                        "triggers": [
+                            {
+                                "uuid": "34233a5780ad4842ac925e569aebbb5d",
+                                "expression": "last(/VMWARE v.2/vmware.v2.appliance.health.system)>0 and last(/VMWARE v.2/vmware.v2.appliance.health.system)<>6",
+                                "name": "VMWARE v.2: Appliance system health is not Green",
+                                "opdata": "Current state: {ITEM.LASTVALUE}",
+                                "priority": "AVERAGE",
+                                "tags": [
+                                    {
+                                        "tag": "scope",
+                                        "value": "availability"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "0b0a28c79e5b4949b7746d75e275294b",
+                        "name": "VMWARE v.2.4.1: Appliance database health",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.appliance.health.database",
+                        "delay": "0",
+                        "history": "7d",
+                        "trends": "90d",
+                        "description": "Collected from /api/appliance/health/database when available.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.appliance.health.database"
+                                ]
+                            },
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var m = {'GREEN':0,'YELLOW':1,'ORANGE':2,'RED':3,'GRAY':4,'UNKNOWN':5,'NOT_AVAILABLE':6};\nvar v = String(value || 'UNKNOWN').toUpperCase();\nreturn typeof m[v] !== 'undefined' ? m[v] : 5;"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "health"
+                            }
+                        ],
+                        "valuemap": {
+                            "name": "VMWARE v.2.4.1 Health state"
+                        },
+                        "triggers": [
+                            {
+                                "uuid": "e2d3995c21ce4aeba7814ac12323aa03",
+                                "expression": "last(/VMWARE v.2/vmware.v2.appliance.health.database)>0 and last(/VMWARE v.2/vmware.v2.appliance.health.database)<>6",
+                                "name": "VMWARE v.2: Appliance database health is not Green",
+                                "opdata": "Current state: {ITEM.LASTVALUE}",
+                                "priority": "AVERAGE",
+                                "tags": [
+                                    {
+                                        "tag": "scope",
+                                        "value": "availability"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "64b1153d745045699884dde99c655e98",
+                        "name": "VMWARE v.2.4.1: VM total",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.count.total",
+                        "delay": "0",
+                        "history": "7d",
+                        "trends": "90d",
+                        "description": "VM summary counter from /rest/vcenter/vm.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.summary.vm_total"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "vm"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "db2fcbaa55b64be6a493c7e39642a5c9",
+                        "name": "VMWARE v.2.4.1: VM powered on",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.count.powered_on",
+                        "delay": "0",
+                        "history": "7d",
+                        "trends": "90d",
+                        "description": "VM summary counter from /rest/vcenter/vm.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.summary.vm_powered_on"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "vm"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "74e87b766c014c6e9d6d6e057224498a",
+                        "name": "VMWARE v.2.4.1: VM powered off",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.count.powered_off",
+                        "delay": "0",
+                        "history": "7d",
+                        "trends": "90d",
+                        "description": "VM summary counter from /rest/vcenter/vm.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.summary.vm_powered_off"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "vm"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "7e56b82a89aa4cc69b5a6fc0b916192d",
+                        "name": "VMWARE v.2.4.1: VM suspended",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.count.suspended",
+                        "delay": "0",
+                        "history": "7d",
+                        "trends": "90d",
+                        "description": "VM summary counter from /rest/vcenter/vm.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.summary.vm_suspended"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "vm"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "1380daeb2f0942dd9504cc4b8c356989",
+                        "name": "VMWARE v.2.4.1: VM inventory JSON",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.inventory.json",
+                        "delay": "0",
+                        "history": "1d",
+                        "value_type": "TEXT",
+                        "trends": "0",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var d = JSON.parse(value);\nvar arr = d.vms || [];\nvar out = [];\nfor (var i = 0; i < arr.length; i++) {\n  var vm = arr[i] || {};\n  var memMiB = Number(vm.memory_size_MiB || 0);\n  var state = String(vm.power_state || 'UNKNOWN');\n  out.push({\n    name: String(vm.name || '').replace(/[\\r\\n]+/g, ' ').replace(/^\\s+|\\s+$/g, ''),\n    vm: String(vm.vm || ''),\n    power_state: state,\n    power_state_num: state === 'POWERED_ON' ? 1 : (state === 'POWERED_OFF' ? 0 : (state === 'SUSPENDED' ? 2 : 3)),\n    cpu_count: Number(vm.cpu_count || 0),\n    memory_size_MiB: memMiB,\n    memory_size_GB: Math.round(memMiB / 1024 * 100) / 100\n  });\n}\nout.sort(function(a,b){ return a.name.toLowerCase() > b.name.toLowerCase() ? 1 : -1; });\nreturn JSON.stringify(out);"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "041cb0d1f88f444e861a622d75fcddd8",
+                        "name": "VMWARE v.2.4.1: VM inventory table CSV",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.inventory.csv",
+                        "delay": "0",
+                        "history": "1d",
+                        "value_type": "TEXT",
+                        "trends": "0",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var d = JSON.parse(value);\nvar arr = d.vms || [];\nvar rows = [];\nfor (var i = 0; i < arr.length; i++) {\n  var vm = arr[i] || {};\n  var name = String(vm.name || '').replace(/[\\r\\n]+/g, ' ').replace(/^\\s+|\\s+$/g, '');\n  var memGb = Math.round((Number(vm.memory_size_MiB || 0) / 1024) * 100) / 100;\n  rows.push({name:name, state:String(vm.power_state || 'UNKNOWN'), cpu:Number(vm.cpu_count || 0), mem:memGb, id:String(vm.vm || '')});\n}\nrows.sort(function(a,b){ return a.name.toLowerCase() > b.name.toLowerCase() ? 1 : -1; });\nvar out = ['Name;Power state;CPU;Memory GB;VM ID'];\nfor (var j = 0; j < rows.length; j++) {\n  out.push(rows[j].name + ';' + rows[j].state + ';' + rows[j].cpu + ';' + rows[j].mem + ';' + rows[j].id);\n}\nreturn out.join('\\n');"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "ce51d14f065d4ed1a5e1e65654fc5d24",
+                        "name": "VMWARE v.2.4.1: VM top memory JSON",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.top.memory.json",
+                        "delay": "0",
+                        "history": "1d",
+                        "value_type": "TEXT",
+                        "trends": "0",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var d = JSON.parse(value);\nvar arr = d.vms || [];\nvar out = [];\nfor (var i=0;i<arr.length;i++) {\n  var vm = arr[i] || {};\n  out.push({name:String(vm.name||'').replace(/[\\r\\n]+/g,' ').replace(/^\\s+|\\s+$/g,''), vm:String(vm.vm||''), power_state:String(vm.power_state||'UNKNOWN'), cpu_count:Number(vm.cpu_count||0), memory_GB:Math.round(Number(vm.memory_size_MiB||0)/1024*100)/100});\n}\nout.sort(function(a,b){return b.memory_GB-a.memory_GB;});\nreturn JSON.stringify(out.slice(0,50));"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "9caa51291c1a4b048dfdf7d700d841ea",
+                        "name": "VMWARE v.2.4.1: VM total allocated memory",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.memory.total",
+                        "delay": "0",
+                        "history": "7d",
+                        "value_type": "FLOAT",
+                        "trends": "90d",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var d=JSON.parse(value),a=d.vms||[],s=0; for(var i=0;i<a.length;i++){s+=Number(a[i].memory_size_MiB||0);} return s*1048576;"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ],
+                        "units": "B"
+                    },
+                    {
+                        "uuid": "2166be96e545446d867ed817280f5af2",
+                        "name": "VMWARE v.2.4.1: VM powered on allocated memory",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.memory.powered_on",
+                        "delay": "0",
+                        "history": "7d",
+                        "value_type": "FLOAT",
+                        "trends": "90d",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var d=JSON.parse(value),a=d.vms||[],s=0; for(var i=0;i<a.length;i++){if(String(a[i].power_state)==='POWERED_ON') s+=Number(a[i].memory_size_MiB||0);} return s*1048576;"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ],
+                        "units": "B"
+                    },
+                    {
+                        "uuid": "ae01db82d9354d2e81f8bbef3e7f7b35",
+                        "name": "VMWARE v.2.4.1: VM total vCPU",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.cpu.total",
+                        "delay": "0",
+                        "history": "7d",
+                        "value_type": "FLOAT",
+                        "trends": "90d",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var d=JSON.parse(value),a=d.vms||[],s=0; for(var i=0;i<a.length;i++){s+=Number(a[i].cpu_count||0);} return s;"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "5b0b512f0d0643fb84894272cc027863",
+                        "name": "VMWARE v.2.4.1: VM powered on vCPU",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.cpu.powered_on",
+                        "delay": "0",
+                        "history": "7d",
+                        "value_type": "FLOAT",
+                        "trends": "90d",
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var d=JSON.parse(value),a=d.vms||[],s=0; for(var i=0;i<a.length;i++){if(String(a[i].power_state)==='POWERED_ON') s+=Number(a[i].cpu_count||0);} return s;"
+                                ]
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1h"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "15ee312ac32b4420b954561a5b41b65e",
+                        "name": "VMWARE v.2.4.1: Collect VM details inventory",
+                        "type": "SCRIPT",
+                        "key": "vmware.v2.vm.details.collect",
+                        "delay": "{$VMWARE.V2.VM.DETAILS.INTERVAL}",
+                        "history": "7d",
+                        "value_type": "TEXT",
+                        "trends": "0",
+                        "params": "var VcenterDetails = {\n  params: {},\n  token: '',\n  result: {\n    session: {status: 0, path: '', http_code: 0},\n    summary: {vm_total: 0, vm_detail_total: 0, vm_detail_error_total: 0, disk_total: 0, disk_capacity_total: 0},\n    vm_details: [],\n    diagnostics: {warnings: []},\n    error: ''\n  },\n\n  endsWith: function (str, suffix) {\n    return typeof str === 'string' && str.length >= suffix.length && str.substring(str.length - suffix.length) === suffix;\n  },\n\n  setParams: function (params) {\n    var fields = ['url', 'username', 'password'];\n    for (var i = 0; i < fields.length; i++) {\n      var f = fields[i];\n      if (typeof params !== 'object' || typeof params[f] === 'undefined' || params[f] === '') {\n        throw 'Required param is not set: ' + f + '.';\n      }\n    }\n\n    if (this.endsWith(params.url, '/')) {\n      params.url = params.url.substring(0, params.url.length - 1);\n    }\n    if (params.url.indexOf('/sdk') !== -1) {\n      params.url = params.url.replace('/sdk', '');\n    }\n\n    params.session_endpoint = params.session_endpoint || '/rest/com/vmware/cis/session';\n    params.session_endpoint = params.session_endpoint.charAt(0) === '/' ? params.session_endpoint : '/' + params.session_endpoint;\n    params.vm_details_limit = parseInt(params.vm_details_limit || '0', 10) || 0;\n    VcenterDetails.params = params;\n  },\n\n  parseResponse: function (response) {\n    if (response === null || typeof response === 'undefined' || response === '') {\n      return response;\n    }\n    try {\n      var parsed = JSON.parse(response);\n      if (parsed && typeof parsed.value !== 'undefined') {\n        return parsed.value;\n      }\n      return parsed;\n    } catch (e) {\n      if (typeof response === 'string' && response.length >= 2 && response.charAt(0) === '\"' && response.charAt(response.length - 1) === '\"') {\n        return response.substring(1, response.length - 1);\n      }\n      return response;\n    }\n  },\n\n  newRequest: function () {\n    var req = new HttpRequest();\n    if (typeof VcenterDetails.params.proxy !== 'undefined' && VcenterDetails.params.proxy !== '') {\n      req.setProxy(VcenterDetails.params.proxy);\n    }\n    req.addHeader('Accept: application/json');\n    req.addHeader('Content-Type: application/json');\n    return req;\n  },\n\n  login: function () {\n    var req = this.newRequest();\n    var resp;\n\n    req.setHttpAuth(HTTPAUTH_BASIC, VcenterDetails.params.username, VcenterDetails.params.password);\n    Zabbix.log(4, '[ VMWARE v.2 details ] Login request: ' + VcenterDetails.params.url + VcenterDetails.params.session_endpoint);\n    resp = req.post(VcenterDetails.params.url + VcenterDetails.params.session_endpoint, '');\n\n    VcenterDetails.result.session.http_code = req.getStatus();\n    VcenterDetails.result.session.path = VcenterDetails.params.session_endpoint;\n\n    if (req.getStatus() < 200 || req.getStatus() >= 300) {\n      VcenterDetails.result.session.status = 0;\n      throw 'Cannot create VMware API session. HTTP status: ' + req.getStatus() + '. Response: ' + resp;\n    }\n\n    VcenterDetails.token = VcenterDetails.parseResponse(resp);\n    if (!VcenterDetails.token || typeof VcenterDetails.token !== 'string') {\n      VcenterDetails.result.session.status = 0;\n      throw 'VMware API session token is empty or invalid.';\n    }\n\n    VcenterDetails.result.session.status = 1;\n    return true;\n  },\n\n  requestOnce: function (path, method) {\n    var req = this.newRequest();\n    var response;\n\n    req.setHttpAuth(HTTPAUTH_NONE);\n    req.addHeader('vmware-api-session-id: ' + VcenterDetails.token);\n    req.addHeader('Cookie: vmware-api-session-id=' + VcenterDetails.token);\n\n    Zabbix.log(4, '[ VMWARE v.2 details ] Request: ' + VcenterDetails.params.url + path + ' [' + method + ']');\n\n    if (method === 'get') {\n      response = req.get(VcenterDetails.params.url + path);\n    } else if (method === 'post') {\n      response = req.post(VcenterDetails.params.url + path, '');\n    } else {\n      throw 'Unsupported HTTP method: ' + method;\n    }\n\n    return {status: req.getStatus(), body: response};\n  },\n\n  request: function (path, method) {\n    var r = this.requestOnce(path, method);\n\n    if (r.status === 401 || r.status === 403) {\n      Zabbix.log(3, '[ VMWARE v.2 details ] API session is not valid, trying to create a new session and retry once. HTTP status: ' + r.status);\n      VcenterDetails.login();\n      r = this.requestOnce(path, method);\n    }\n\n    if (r.status < 200 || r.status >= 300) {\n      throw 'VMware API request failed: ' + path + '. HTTP status: ' + r.status + '. Response: ' + r.body;\n    }\n\n    return this.parseResponse(r.body);\n  },\n\n  sanitizeName: function (name) {\n    return String(name || '').replace(/[\\r\\n]+/g, ' ').replace(/^\\s+|\\s+$/g, '');\n  },\n\n  extractDisks: function (detail) {\n    var disks = [];\n    var total = 0;\n    var key;\n\n    if (!detail || !detail.disks) {\n      return {disks: disks, total: 0};\n    }\n\n    for (key in detail.disks) {\n      if (!detail.disks.hasOwnProperty(key)) continue;\n      var d = detail.disks[key] || {};\n      var cap = Number(d.capacity || 0);\n      total += cap;\n      disks.push({\n        key: String(key),\n        label: d.label || '',\n        type: d.type || '',\n        capacity: cap,\n        capacity_GB: cap ? Math.round((cap / 1024 / 1024 / 1024) * 100) / 100 : 0,\n        backing_type: d.backing && d.backing.type ? d.backing.type : '',\n        vmdk_file: d.backing && d.backing.vmdk_file ? d.backing.vmdk_file : '',\n        scsi_bus: d.scsi && typeof d.scsi.bus !== 'undefined' ? d.scsi.bus : null,\n        scsi_unit: d.scsi && typeof d.scsi.unit !== 'undefined' ? d.scsi.unit : null\n      });\n    }\n\n    return {disks: disks, total: total};\n  },\n\n  collect: function () {\n    var list = this.request('/rest/vcenter/vm', 'get');\n    if (!(list instanceof Array)) {\n      list = [];\n    }\n\n    VcenterDetails.result.summary.vm_total = list.length;\n\n    var limit = VcenterDetails.params.vm_details_limit;\n    if (limit <= 0 || limit > list.length) {\n      limit = list.length;\n    }\n\n    for (var i = 0; i < limit; i++) {\n      var vm = list[i] || {};\n      var id = vm.vm || '';\n      var row = {\n        vm: id,\n        name: this.sanitizeName(vm.name),\n        power_state: vm.power_state || 'UNKNOWN',\n        cpu_count: typeof vm.cpu_count !== 'undefined' ? vm.cpu_count : null,\n        memory_size_MiB: typeof vm.memory_size_MiB !== 'undefined' ? vm.memory_size_MiB : null,\n        guest_OS: '',\n        hardware_version: '',\n        cpu_cores_per_socket: null,\n        disk_count: 0,\n        disk_capacity_total: 0,\n        disks: [],\n        error: ''\n      };\n\n      if (!id) {\n        row.error = 'VM id is empty in /rest/vcenter/vm response.';\n        VcenterDetails.result.summary.vm_detail_error_total++;\n        VcenterDetails.result.vm_details.push(row);\n        continue;\n      }\n\n      try {\n        var detail = this.request('/api/vcenter/vm/' + encodeURIComponent(id), 'get');\n        var diskData = this.extractDisks(detail);\n        row.guest_OS = detail.guest_OS || '';\n        row.hardware_version = detail.hardware && detail.hardware.version ? detail.hardware.version : '';\n        row.cpu_cores_per_socket = detail.cpu && typeof detail.cpu.cores_per_socket !== 'undefined' ? detail.cpu.cores_per_socket : null;\n        row.memory_size_MiB = detail.memory && typeof detail.memory.size_MiB !== 'undefined' ? detail.memory.size_MiB : row.memory_size_MiB;\n        row.disk_count = diskData.disks.length;\n        row.disk_capacity_total = diskData.total;\n        row.disks = diskData.disks;\n        VcenterDetails.result.summary.vm_detail_total++;\n        VcenterDetails.result.summary.disk_total += row.disk_count;\n        VcenterDetails.result.summary.disk_capacity_total += row.disk_capacity_total;\n      } catch (e) {\n        row.error = String(e);\n        VcenterDetails.result.summary.vm_detail_error_total++;\n        VcenterDetails.result.diagnostics.warnings.push('VM details unavailable for ' + id + ': ' + row.error);\n      }\n\n      VcenterDetails.result.vm_details.push(row);\n    }\n  }\n};\n\ntry {\n  VcenterDetails.setParams(JSON.parse(value));\n  VcenterDetails.login();\n  VcenterDetails.collect();\n} catch (error) {\n  Zabbix.log(3, '[ VMWARE v.2 details ] ERROR: ' + error);\n  VcenterDetails.result.error = String(error);\n}\n\nreturn JSON.stringify(VcenterDetails.result);\n",
+                        "description": "Slow collector for per-VM details from /api/vcenter/vm/{vm-id}. Intended for daily or weekly inventory: guest_OS, hardware version, virtual disks, VMDK paths and total virtual disk capacity.",
+                        "timeout": "{$VMWARE.V2.TIMEOUT}",
+                        "parameters": [
+                            {
+                                "name": "password",
+                                "value": "{$VMWARE.V2.PASSWORD}"
+                            },
+                            {
+                                "name": "proxy",
+                                "value": "{$VMWARE.V2.PROXY}"
+                            },
+                            {
+                                "name": "session_endpoint",
+                                "value": "{$VMWARE.V2.SESSION.ENDPOINT}"
+                            },
+                            {
+                                "name": "url",
+                                "value": "{$VMWARE.V2.URL}"
+                            },
+                            {
+                                "name": "username",
+                                "value": "{$VMWARE.V2.USERNAME}"
+                            },
+                            {
+                                "name": "vm_details_limit",
+                                "value": "{$VMWARE.V2.VM.DETAILS.LIMIT}"
+                            }
+                        ],
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "raw"
+                            },
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "97162bbc1e134cc89b7194fbf626972e",
+                        "name": "VMWARE v.2.4.1: VM details collection error",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.details.error",
+                        "delay": "0",
+                        "trends": "0",
+                        "description": "Collection error from the slow VM details collector.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.error"
+                                ],
+                                "error_handler": "CUSTOM_VALUE",
+                                "error_handler_params": ""
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1d"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.vm.details.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "status"
+                            }
+                        ],
+                        "value_type": "CHAR"
+                    },
+                    {
+                        "uuid": "ee240f41779c4a06ac001cad6d7efd2e",
+                        "name": "VMWARE v.2.4.1: VM details collected",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.details.count",
+                        "delay": "0",
+                        "trends": "0",
+                        "description": "Number of VMs successfully collected by the slow details collector.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.summary.vm_detail_total"
+                                ],
+                                "error_handler": "CUSTOM_VALUE",
+                                "error_handler_params": "0"
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1d"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.vm.details.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "69129286c1bf45f5b5230e0171f3e66d",
+                        "name": "VMWARE v.2.4.1: VM details errors",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.details.errors",
+                        "delay": "0",
+                        "trends": "0",
+                        "description": "Number of VM detail collection errors.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.summary.vm_detail_error_total"
+                                ],
+                                "error_handler": "CUSTOM_VALUE",
+                                "error_handler_params": "0"
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1d"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.vm.details.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "inventory"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "f77b2fb1a9e24af1ad4c2f870819fea8",
+                        "name": "VMWARE v.2.4.1: Virtual disks total",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.disks.total",
+                        "delay": "0",
+                        "trends": "0",
+                        "description": "Total number of virtual disks collected from VM details.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.summary.disk_total"
+                                ],
+                                "error_handler": "CUSTOM_VALUE",
+                                "error_handler_params": "0"
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1d"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.vm.details.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "storage"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "d7507b88a376456bb833a6a472af8cac",
+                        "name": "VMWARE v.2.4.1: Virtual disks capacity total",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.disks.capacity.total",
+                        "delay": "0",
+                        "trends": "0",
+                        "description": "Total configured virtual disk capacity from VM details.",
+                        "preprocessing": [
+                            {
+                                "type": "JSONPATH",
+                                "parameters": [
+                                    "$.summary.disk_capacity_total"
+                                ],
+                                "error_handler": "CUSTOM_VALUE",
+                                "error_handler_params": "0"
+                            },
+                            {
+                                "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                "parameters": [
+                                    "1d"
+                                ]
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.vm.details.collect"
+                        },
+                        "tags": [
+                            {
+                                "tag": "component",
+                                "value": "storage"
+                            }
+                        ],
+                        "value_type": "FLOAT",
+                        "units": "B"
+                    }
+                ],
+                "discovery_rules": [
+                    {
+                        "uuid": "6e7597e4f509432e86669258ea63dd81",
+                        "name": "VMWARE v.2.4.1: VM discovery via REST API",
+                        "type": "DEPENDENT",
+                        "key": "vmware.v2.vm.discovery",
+                        "delay": "0",
+                        "lifetime": "7d",
+                        "description": "Discovers VMs from /rest/vcenter/vm returned by the master REST collector.",
+                        "item_prototypes": [
+                            {
+                                "uuid": "5896fc8bcce54b25a9634893fe9d815f",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: Power state",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.power_state[{#VM.ID}]",
+                                "delay": "0",
+                                "history": "30d",
+                                "trends": "90d",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar vms = d.vms || [];\nvar id = '{#VM.ID}';\nvar m = {'POWERED_OFF':0,'POWERED_ON':1,'SUSPENDED':2};\nfor (var i = 0; i < vms.length; i++) {\n  if (vms[i].vm === id) {\n    return typeof m[vms[i].power_state] !== 'undefined' ? m[vms[i].power_state] : 3;\n  }\n}\nreturn 3;"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1h"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "vm"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ],
+                                "valuemap": {
+                                    "name": "VMWARE v.2.4.1 VM power state"
+                                }
+                            },
+                            {
+                                "uuid": "5b0f54c7fb65475193a9575cff2f48a4",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: CPU count",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.cpu_count[{#VM.ID}]",
+                                "delay": "0",
+                                "history": "30d",
+                                "trends": "90d",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar vms = d.vms || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < vms.length; i++) {\n  if (vms[i].vm === id) return vms[i].cpu_count;\n}\nreturn 0;"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1h"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "cpu"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ]
+                            },
+                            {
+                                "uuid": "aadfa4ef06044ccc96ff78eee1e13bfe",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: Memory size",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.memory.size[{#VM.ID}]",
+                                "delay": "0",
+                                "history": "30d",
+                                "trends": "90d",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar vms = d.vms || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < vms.length; i++) {\n  if (vms[i].vm === id) return Number(vms[i].memory_size_MiB || 0) * 1024 * 1024;\n}\nreturn 0;"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1h"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "memory"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ],
+                                "units": "B"
+                            },
+                            {
+                                "uuid": "0caee999aaca4e7bbddd58a76336a74e",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: Name",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.name[{#VM.ID}]",
+                                "delay": "0",
+                                "history": "30d",
+                                "trends": "0",
+                                "value_type": "CHAR",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar vms = d.vms || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < vms.length; i++) {\n  if (vms[i].vm === id) return vms[i].name;\n}\nreturn '';"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1h"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "inventory"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ]
+                            },
+                            {
+                                "uuid": "09e7e7214be74642bb97964e7e4af568",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: Raw REST summary",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.raw[{#VM.ID}]",
+                                "delay": "0",
+                                "history": "7d",
+                                "trends": "0",
+                                "value_type": "TEXT",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar vms = d.vms || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < vms.length; i++) {\n  if (vms[i].vm === id) return JSON.stringify(vms[i]);\n}\nreturn '{}';"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1h"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "raw"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ]
+                            },
+                            {
+                                "uuid": "6b8aed23e78441b2a9d40d31c0883c3d",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: Guest OS",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.guest_os[{#VM.ID}]",
+                                "delay": "0",
+                                "trends": "0",
+                                "description": "Guest OS family from /api/vcenter/vm/{vm-id}, for example UBUNTU_64.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar list = d.vm_details || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < list.length; i++) {\n  if (list[i].vm === id) {\n    return list[i].guest_OS || '';\n  }\n}\nreturn '';"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1d"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.vm.details.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "inventory"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ],
+                                "value_type": "CHAR"
+                            },
+                            {
+                                "uuid": "d105f0258d9144a8a3945698969545e7",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: Hardware version",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.hardware.version[{#VM.ID}]",
+                                "delay": "0",
+                                "trends": "0",
+                                "description": "Virtual hardware version from /api/vcenter/vm/{vm-id}.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar list = d.vm_details || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < list.length; i++) {\n  if (list[i].vm === id) {\n    return list[i].hardware_version || '';\n  }\n}\nreturn '';"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1d"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.vm.details.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "inventory"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ],
+                                "value_type": "CHAR"
+                            },
+                            {
+                                "uuid": "0587f6750950459584ddbac155fbca3f",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: Virtual disk count",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.disk.count[{#VM.ID}]",
+                                "delay": "0",
+                                "trends": "0",
+                                "description": "Number of virtual disks from /api/vcenter/vm/{vm-id}.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar list = d.vm_details || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < list.length; i++) {\n  if (list[i].vm === id) {\n    return Number(list[i].disk_count || 0);\n  }\n}\nreturn 0;"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1d"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.vm.details.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "storage"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ]
+                            },
+                            {
+                                "uuid": "28217114a24f4f2d8f070a91ece520a4",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: Virtual disk capacity total",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.disk.capacity.total[{#VM.ID}]",
+                                "delay": "0",
+                                "trends": "0",
+                                "description": "Total configured virtual disk capacity in bytes from /api/vcenter/vm/{vm-id}.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar list = d.vm_details || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < list.length; i++) {\n  if (list[i].vm === id) {\n    return Number(list[i].disk_capacity_total || 0);\n  }\n}\nreturn 0;"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1d"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.vm.details.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "storage"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ],
+                                "value_type": "FLOAT",
+                                "units": "B"
+                            },
+                            {
+                                "uuid": "48daa005138f4510a25ed3c547e8121f",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: Virtual disks JSON",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.disks.json[{#VM.ID}]",
+                                "delay": "0",
+                                "trends": "0",
+                                "description": "Virtual disk inventory as JSON: label, type, capacity, VMDK file, backing type, SCSI bus/unit.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar list = d.vm_details || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < list.length; i++) {\n  if (list[i].vm === id) {\n    return JSON.stringify(list[i].disks || []);\n  }\n}\nreturn '[]';"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1d"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.vm.details.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "raw"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ],
+                                "value_type": "TEXT"
+                            },
+                            {
+                                "uuid": "9a8dfbb703a1460994e3fb3709a4a8be",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: VMDK files",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.vmdk.files[{#VM.ID}]",
+                                "delay": "0",
+                                "trends": "0",
+                                "description": "Human-readable list of VMDK files with disk labels and capacity.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar list = d.vm_details || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < list.length; i++) {\n  if (list[i].vm === id) {\n    var disks = list[i].disks || [];\n    var out = [];\n    for (var j = 0; j < disks.length; j++) {\n      if (disks[j].vmdk_file) out.push(disks[j].label + ': ' + disks[j].vmdk_file + ' (' + disks[j].capacity_GB + ' GB)');\n    }\n    return out.join('\\n');\n  }\n}\nreturn '';"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1d"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.vm.details.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "storage"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ],
+                                "value_type": "TEXT"
+                            },
+                            {
+                                "uuid": "b9d189b23109495d989510b0e6b391a3",
+                                "name": "VMWARE v.2.4.1 VM [{#VM.NAME}]: VM detail error",
+                                "type": "DEPENDENT",
+                                "key": "vmware.v2.vm.detail.error[{#VM.ID}]",
+                                "delay": "0",
+                                "trends": "0",
+                                "description": "Per-VM detail collection error, if /api/vcenter/vm/{vm-id} failed.",
+                                "preprocessing": [
+                                    {
+                                        "type": "JAVASCRIPT",
+                                        "parameters": [
+                                            "var d = JSON.parse(value);\nvar list = d.vm_details || [];\nvar id = '{#VM.ID}';\nfor (var i = 0; i < list.length; i++) {\n  if (list[i].vm === id) {\n    return list[i].error || '';\n  }\n}\nreturn '';"
+                                        ]
+                                    },
+                                    {
+                                        "type": "DISCARD_UNCHANGED_HEARTBEAT",
+                                        "parameters": [
+                                            "1d"
+                                        ]
+                                    }
+                                ],
+                                "master_item": {
+                                    "key": "vmware.v2.vm.details.collect"
+                                },
+                                "tags": [
+                                    {
+                                        "tag": "component",
+                                        "value": "status"
+                                    },
+                                    {
+                                        "tag": "vm",
+                                        "value": "{#VM.NAME}"
+                                    }
+                                ],
+                                "value_type": "CHAR"
+                            }
+                        ],
+                        "master_item": {
+                            "key": "vmware.v2.collect"
+                        },
+                        "preprocessing": [
+                            {
+                                "type": "JAVASCRIPT",
+                                "parameters": [
+                                    "var d = JSON.parse(value);\nvar data = [];\nvar vms = d.vms || [];\nfor (var i = 0; i < vms.length; i++) {\n  data.push({\n    \"{#VM.ID}\": vms[i].vm,\n    \"{#VM.NAME}\": vms[i].name,\n    \"{#VM.POWER_STATE}\": vms[i].power_state,\n    \"{#VM.CPU_COUNT}\": vms[i].cpu_count,\n    \"{#VM.MEMORY_MIB}\": vms[i].memory_size_MiB\n  });\n}\nreturn JSON.stringify({\"data\": data});"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "tags": [
+                    {
+                        "tag": "class",
+                        "value": "software"
+                    },
+                    {
+                        "tag": "target",
+                        "value": "vmware"
+                    },
+                    {
+                        "tag": "template",
+                        "value": "v2"
+                    }
+                ],
+                "macros": [
+                    {
+                        "macro": "{$VMWARE.V2.URL}",
+                        "description": "vCenter URL without /sdk, for example https://vcenter.example.com"
+                    },
+                    {
+                        "macro": "{$VMWARE.V2.USERNAME}",
+                        "description": "vCenter REST API user name."
+                    },
+                    {
+                        "macro": "{$VMWARE.V2.PASSWORD}",
+                        "type": "SECRET_TEXT",
+                        "description": "vCenter REST API user password."
+                    },
+                    {
+                        "macro": "{$VMWARE.V2.PROXY}",
+                        "description": "HTTP proxy for script item. Leave empty if not used."
+                    },
+                    {
+                        "macro": "{$VMWARE.V2.SESSION.ENDPOINT}",
+                        "value": "/rest/com/vmware/cis/session",
+                        "description": "vCenter session endpoint. For vSphere 7.0.3 this is usually /rest/com/vmware/cis/session and response is {\"value\":\"token\"}."
+                    },
+                    {
+                        "macro": "{$VMWARE.V2.COLLECT.INTERVAL}",
+                        "value": "25m",
+                        "description": "Master collection interval. Default 25m is below the 30-minute idle session TTL and avoids session creation every 2 minutes. Zabbix JS cannot reliably persist a token between script executions without external storage."
+                    },
+                    {
+                        "macro": "{$VMWARE.V2.TIMEOUT}",
+                        "value": "30",
+                        "description": "Timeout for the master REST collector."
+                    },
+                    {
+                        "macro": "{$VMWARE.V2.VM.DETAILS.ENABLED}",
+                        "value": "true",
+                        "description": "Deprecated for v.2.4 main collector. VM details are collected by separate item vmware.v2.vm.details.collect using {$VMWARE.V2.VM.DETAILS.INTERVAL}."
+                    },
+                    {
+                        "macro": "{$VMWARE.V2.VM.DETAILS.LIMIT}",
+                        "value": "0",
+                        "description": "Maximum number of VMs for slow detailed /api/vcenter/vm/{vm-id} collection. 0 = all VMs. Use a limit for very large vCenters."
+                    },
+                    {
+                        "macro": "{$VMWARE.V2.VM.DETAILS.INTERVAL}",
+                        "value": "1d",
+                        "description": "Slow per-VM details collection interval. Use 1d for daily collection or 7d for weekly collection. Collects guest_OS and virtual disk inventory from /api/vcenter/vm/{vm-id}."
+                    }
+                ],
+                "valuemaps": [
+                    {
+                        "uuid": "cd9433718d724d0e9bfdbd63d64a57e8",
+                        "name": "VMWARE v.2.4.1 Health state",
+                        "mappings": [
+                            {
+                                "value": "0",
+                                "newvalue": "Green"
+                            },
+                            {
+                                "value": "1",
+                                "newvalue": "Yellow"
+                            },
+                            {
+                                "value": "2",
+                                "newvalue": "Orange"
+                            },
+                            {
+                                "value": "3",
+                                "newvalue": "Red"
+                            },
+                            {
+                                "value": "4",
+                                "newvalue": "Gray"
+                            },
+                            {
+                                "value": "5",
+                                "newvalue": "Unknown"
+                            },
+                            {
+                                "value": "6",
+                                "newvalue": "Not available"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "0b34312a2c084ae998a6cba456f7d505",
+                        "name": "VMWARE v.2.4.1 Session status",
+                        "mappings": [
+                            {
+                                "value": "0",
+                                "newvalue": "Failed"
+                            },
+                            {
+                                "value": "1",
+                                "newvalue": "Established"
+                            }
+                        ]
+                    },
+                    {
+                        "uuid": "74c6fef16e5b4789b8306bb5dc5d19e7",
+                        "name": "VMWARE v.2.4.1 VM power state",
+                        "mappings": [
+                            {
+                                "value": "0",
+                                "newvalue": "Powered off"
+                            },
+                            {
+                                "value": "1",
+                                "newvalue": "Powered on"
+                            },
+                            {
+                                "value": "2",
+                                "newvalue": "Suspended"
+                            },
+                            {
+                                "value": "3",
+                                "newvalue": "Unknown"
+                            }
+                        ]
+                    }
+                ],
+                "dashboards": [
+                    {
+                        "uuid": "ed2aac72bec74f2b8f8851a81775d93b",
+                        "name": "VMWARE v.2.4.1 Overview",
+                        "pages": [
+                            {
+                                "name": "Summary",
+                                "widgets": [
+                                    {
+                                        "type": "item",
+                                        "name": "VM total",
+                                        "width": "18",
+                                        "height": "3",
+                                        "fields": [
+                                            {
+                                                "type": "ITEM",
+                                                "name": "itemid.0",
+                                                "value": {
+                                                    "host": "VMWARE v.2.4.1",
+                                                    "key": "vmware.v2.vm.count.total"
+                                                }
+                                            },
+                                            {
+                                                "type": "INTEGER",
+                                                "name": "show.0",
+                                                "value": "2"
+                                            },
+                                            {
+                                                "type": "INTEGER",
+                                                "name": "show.1",
+                                                "value": "3"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "item",
+                                        "name": "Powered on",
+                                        "x": "18",
+                                        "width": "18",
+                                        "height": "3",
+                                        "fields": [
+                                            {
+                                                "type": "ITEM",
+                                                "name": "itemid.0",
+                                                "value": {
+                                                    "host": "VMWARE v.2.4.1",
+                                                    "key": "vmware.v2.vm.count.powered_on"
+                                                }
+                                            },
+                                            {
+                                                "type": "INTEGER",
+                                                "name": "show.0",
+                                                "value": "2"
+                                            },
+                                            {
+                                                "type": "INTEGER",
+                                                "name": "show.1",
+                                                "value": "3"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "item",
+                                        "name": "Powered off",
+                                        "x": "36",
+                                        "width": "18",
+                                        "height": "3",
+                                        "fields": [
+                                            {
+                                                "type": "ITEM",
+                                                "name": "itemid.0",
+                                                "value": {
+                                                    "host": "VMWARE v.2.4.1",
+                                                    "key": "vmware.v2.vm.count.powered_off"
+                                                }
+                                            },
+                                            {
+                                                "type": "INTEGER",
+                                                "name": "show.0",
+                                                "value": "2"
+                                            },
+                                            {
+                                                "type": "INTEGER",
+                                                "name": "show.1",
+                                                "value": "3"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "item",
+                                        "name": "Allocated memory",
+                                        "x": "54",
+                                        "width": "18",
+                                        "height": "3",
+                                        "fields": [
+                                            {
+                                                "type": "ITEM",
+                                                "name": "itemid.0",
+                                                "value": {
+                                                    "host": "VMWARE v.2.4.1",
+                                                    "key": "vmware.v2.vm.memory.total"
+                                                }
+                                            },
+                                            {
+                                                "type": "INTEGER",
+                                                "name": "show.0",
+                                                "value": "2"
+                                            },
+                                            {
+                                                "type": "INTEGER",
+                                                "name": "show.1",
+                                                "value": "3"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "item",
+                                        "name": "VM inventory CSV",
+                                        "y": "3",
+                                        "width": "72",
+                                        "height": "9",
+                                        "fields": [
+                                            {
+                                                "type": "ITEM",
+                                                "name": "itemid.0",
+                                                "value": {
+                                                    "host": "VMWARE v.2.4.1",
+                                                    "key": "vmware.v2.vm.inventory.csv"
+                                                }
+                                            },
+                                            {
+                                                "type": "INTEGER",
+                                                "name": "show.0",
+                                                "value": "2"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

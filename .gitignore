@@ -1,0 +1,14 @@
+# Local secrets and runtime data
+.env
+*.sqlite
+*.sqlite-*
+
+# Generated dependencies and caches
+node_modules/
+__pycache__/
+*.py[cod]
+
+# Local working files
+tmp/
+*.log
+

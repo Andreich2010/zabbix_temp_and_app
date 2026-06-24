@@ -1,0 +1,93 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 7c2cb727f85b492d88cd56e17127c64d
+      name: Templates/SAN
+  templates:
+    - uuid: 4f44c2a7f0cc4af4a0f4fce4d20c1f62
+      template: 'Dorado 3000 Huawei Traps by SNMP'
+      name: 'Dorado 3000 Huawei Traps by SNMP'
+      groups:
+        - name: Templates/SAN
+      items:
+        - uuid: 3b4f3729638f4a2cb88924d963de3af0
+          name: 'Huawei Dorado alarm trap'
+          type: SNMP_TRAP
+          key: 'snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.1\.2\.1"]'
+          value_type: LOG
+          trends: '0'
+          description: 'Parsed Huawei Dorado alarm traps.'
+          tags:
+            - tag: component
+              value: alarm
+            - tag: component
+              value: trap
+          triggers:
+            - uuid: e38f5a8a1507444b9c9bfed1042ae69b
+              expression: 'find(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.1\.2\.1"],#1,"like","Trap Test Alarm")=1 and last(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.1\.2\.1"],#1)<>last(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.1\.2\.1"],#2)'
+              name: 'Huawei Dorado: Trap test alarm received'
+              event_name: 'Huawei Dorado: Trap test alarm received on {HOST.NAME}'
+              opdata: 'Alarm: {{ITEM.VALUE1}.regsub("(?s).*20\.1\.3\.4\.0 = \"([^\"]+)\".*","\1")}'
+              priority: INFO
+              type: MULTIPLE
+              recovery_mode: NONE
+              manual_close: 'YES'
+              description: 'Verification trigger for Huawei Dorado trap delivery. Safe to close manually.'
+              tags:
+                - tag: scope
+                  value: notice
+                - tag: source
+                  value: snmptrap
+            - uuid: 0d93910bbcf648f09de2712308d1b975
+              expression: 'length(last(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.1\.2\.1"]))>0 and find(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.1\.2\.1"],#1,"like","Trap Test Alarm")=0 and last(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.1\.2\.1"],#1)<>last(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.1\.2\.1"],#2)'
+              name: 'Huawei Dorado: Alarm trap received'
+              event_name: 'Huawei Dorado: {{ITEM.VALUE1}.regsub("(?s).*20\.1\.3\.4\.0 = \"([^\"]+)\".*","\1")} on {HOST.NAME}'
+              opdata: 'Message: {{ITEM.VALUE1}.regsub("(?s).*20\.1\.3\.10\.0 = \"([^\"]+)\".*","\1")}'
+              priority: AVERAGE
+              type: MULTIPLE
+              recovery_mode: NONE
+              manual_close: 'YES'
+              description: 'Creates a separate problem event for each Huawei Dorado alarm trap except the built-in Trap Test Alarm.'
+              tags:
+                - tag: scope
+                  value: availability
+                - tag: source
+                  value: snmptrap
+        - uuid: 8123e816bfd34830bcb0d61d0f3ff0b4
+          name: 'Huawei Dorado event trap'
+          type: SNMP_TRAP
+          key: 'snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.2\.1\.1"]'
+          value_type: LOG
+          trends: '0'
+          description: 'Parsed Huawei Dorado event traps.'
+          tags:
+            - tag: component
+              value: event
+            - tag: component
+              value: trap
+          triggers:
+            - uuid: 4200192129e949179c896fa25da8b40f
+              expression: 'length(last(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.2\.1\.1"]))>0 and last(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.2\.1\.1"],#1)<>last(/Dorado 3000 Huawei Traps by SNMP/snmptrap["iso\.3\.6\.1\.6\.3\.1\.1\.4\.1\.0 = iso\.3\.6\.1\.4\.1\.2011\.2\.251\.20\.2\.1\.1"],#2)'
+              name: 'Huawei Dorado: Event trap received'
+              event_name: 'Huawei Dorado: Event trap received on {HOST.NAME}'
+              opdata: 'Event time: {{ITEM.VALUE1}.regsub("(?s).*20\.2\.2\.9\.0 = \"([^\"]+)\".*","\1")}'
+              status: DISABLED
+              priority: INFO
+              type: MULTIPLE
+              recovery_mode: NONE
+              manual_close: 'YES'
+              description: 'Optional informational event for every Huawei Dorado event trap. Disabled by default because it may be noisy.'
+              tags:
+                - tag: scope
+                  value: notice
+                - tag: source
+                  value: snmptrap
+      tags:
+        - tag: class
+          value: hardware
+        - tag: class
+          value: storage
+        - tag: target
+          value: huawei
+        - tag: target
+          value: huawei-dorado

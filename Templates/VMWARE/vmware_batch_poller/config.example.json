@@ -1,0 +1,46 @@
+{
+  "state_dir": "/var/lib/zabbix/vmware-batch",
+  "log_file": "/var/log/zabbix/vmware_batch_poller.log",
+  "zabbix_sender": {
+    "server": "127.0.0.1",
+    "port": 10051,
+    "timeout": 30,
+    "chunk_size": 250
+  },
+  "vcenters": [
+    {
+      "name": "vcenter01",
+      "url": "https://vcenter.example.com",
+      "username": "monitor@example.com",
+      "password_env": "VCENTER01_PASSWORD",
+      "session_endpoint": "/rest/com/vmware/cis/session",
+      "verify_ssl": false,
+      "timeout": 60,
+      "zabbix_host": "VMWARE vCenter",
+      "vm_host_format": "VM_{vm_id}",
+      "vm_visible_name_format": "[VM] {vm_name}",
+      "batch_size": 100,
+      "inventory_interval_seconds": 1800,
+      "skip_batch_on_first_inventory": true,
+      "collect_details": true,
+      "collect_filesystems": true,
+      "send_new_filesystem_values_immediately": false,
+      "filesystem_include_path_regexes": [
+        "^/$",
+        "^/boot$",
+        "^/boot/efi$",
+        "^[A-Za-z]:[\\\\/]*$"
+      ],
+      "filesystem_exclude_path_prefixes": [
+        "/var/lib/kubelet",
+        "/var/lib/docker",
+        "/var/run/docker",
+        "/run/docker",
+        "/var/lib/containerd",
+        "/run/containerd",
+        "/var/lib/rancher/k3s/agent/kubelet"
+      ],
+      "filesystem_exclude_path_regexes": []
+    }
+  ]
+}
